@@ -58,7 +58,7 @@ h1 span{display:inline-block}
 #add:focus-within{outline:3px solid var(--sun);outline-offset:2px}
 #add button{flex:1 0 auto;min-height:54px;padding:0 14px;border-radius:13px;background:var(--sun);color:#12162b;font-weight:700}
 </style>
-<header><div class="in">
+<header><div class="glow" aria-hidden="true"><i></i><i></i></div><div class="in">
 <div class="bar"><h1 aria-live="polite"><span id="count">Aufgaben</span></h1><button id="open" aria-label="Einstellungen öffnen"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><small>Einstellungen</small></button></div>
 <p id="date"><svg width="20" height="22"><use href="#mono"/></svg><span id="dt"></span></p>
 <form id="add"><input id="new" placeholder="Was ist zu tun?" aria-label="Neue Aufgabe" autocomplete="off" enterkeyhint="done" maxlength="300"><button>Hinzufügen</button></form>
@@ -206,12 +206,37 @@ a.get{text-decoration:none}.get+.get{margin-top:8px}.green{background:#12833f;co
 <li><span><svg width="26" height="26"><use href="#plane"/></svg></span><div><h4>JSON-Datei</h4><p>In den Einstellungen kannst du deine Liste als Datei schicken oder sichern und eine Datei hinzufügen. Sie steht dann unter <b>Importiert</b>. Doppelte Aufgaben werden übersprungen.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 19l5-13 5 13M5 14h6M15 19l3-8 3 8M16 16h4"/></svg></span><div><h4>Schrift und Farben</h4><p>In den Einstellungen: Schrift Normal, Groß oder Sehr groß, Farben Hell, Dunkel oder wie dein Handy.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 12h12M11 7l5 5-5 5M20 4v16"/></svg></span><div><h4>Von der Webseite in die App</h4><p>App installieren, die Webseite auf dem Handy öffnen, dann <b>Einstellungen</b> und <b>In die App übertragen</b>.</p></div></li></ul></div></dialog>
+<style>
+/* Bewegung: nur transform, opacity und clip-path, damit es flüssig bleibt */
+header{position:relative;overflow:hidden}header .in{position:relative}
+.glow{position:absolute;inset:0;pointer-events:none}
+.glow i{position:absolute;width:340px;height:340px;border-radius:50%;background:radial-gradient(closest-side,#7f9bff80,#7f9bff00);left:-90px;top:-150px;transition:transform .7s var(--ease)}
+.glow i+i{left:auto;right:-80px;top:20px;background:radial-gradient(closest-side,#36c5ff59,#36c5ff00)}
+.rp{position:relative;overflow:hidden}
+.rip{position:absolute!important;border-radius:50%!important;background:currentColor!important;opacity:.28;transform:scale(0);pointer-events:none;border:0!important;margin:0!important;animation:rip .4s ease-out forwards!important}
+.rip::after,.rip::before{content:none!important}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.drop{position:fixed;left:0;top:0;width:24px;height:24px;z-index:7;pointer-events:none;border-radius:50% 50% 50% 0;background:linear-gradient(45deg,#1f3fd6,#59b8ff)}
+.ringo{position:fixed;z-index:7;pointer-events:none;width:44px;height:44px;border-radius:50%;border:3px solid #59b8ff}
+#lists li{transition:background .18s,box-shadow .18s}
+#lists li:focus-within{box-shadow:0 8px 24px #1f3fd62e}
+.when:not([hidden]){animation:chip .26s cubic-bezier(.34,1.56,.64,1)}
+@keyframes chip{from{transform:scale(.5);opacity:0}}
+.rm:active svg{animation:wig .22s linear infinite}@keyframes wig{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+#open svg circle{transition:transform .22s var(--ease)}#open:active svg circle:first-of-type{transform:translateX(-7px)}#open:active svg circle:last-of-type{transform:translateX(7px)}
+#set[open],#rem[open],#book[open],#inc[open],#gow[open]{animation:up .32s cubic-bezier(.3,1.25,.5,1)}
+dialog[open]>div>*{animation:item .24s var(--ease) backwards}
+dialog[open]>div>:nth-child(2){animation-delay:.02s}dialog[open]>div>:nth-child(3){animation-delay:.04s}dialog[open]>div>:nth-child(4){animation-delay:.06s}dialog[open]>div>:nth-child(5){animation-delay:.08s}dialog[open]>div>:nth-child(n+6){animation-delay:.1s}
+@keyframes item{from{opacity:0;transform:translateY(16px)}}
+.seg [aria-pressed=true]>*{animation:chip .26s cubic-bezier(.34,1.56,.64,1)}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+</style>
 <script>
 {
 const NATIVE=window.TodoNative||null,LIVE=!!NATIVE||/netlify\.app$/.test(location.hostname);
 const CANSEND=LIVE&&!NATIVE&&/Android/.test(navigator.userAgent);
 const $=i=>document.getElementById(i),root=document.documentElement,KEY='todo-basic-v1';
-const calm=matchMedia('(prefers-reduced-motion:reduce)'),EASE='cubic-bezier(.22,1,.36,1)';
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),EASE='cubic-bezier(.22,1,.36,1)',SPRING='cubic-bezier(.34,1.45,.64,1)';
 let s={mode:'',size:'',sample:!LIVE,items:LIVE?[]:['Beim Arzt anrufen','Milch und Brot kaufen','Wäsche aufhängen'].map((t,i)=>({id:i+1,t,p:!i,...(i===1&&{r:Date.now()+36e5})}))};
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.items))s={mode:'',size:'',...v,items:v.items.filter(x=>!x.d&&x.t)}}catch{}
 // Bereiche: id, Name, src = noch der automatische Import-Name, o = Herkunft
@@ -267,25 +292,27 @@ function row(x){
   li.innerHTML='<div class="mid"><div class="tx" role="textbox" aria-label="Aufgabe ändern" contenteditable="plaintext-only" enterkeyhint="done" spellcheck="false"></div></div><button class="bt3 wa"><svg><use href="#plane"/></svg></button><button class="bt3 be"><svg><use href="#bell"/></svg></button><button class="bt3 rm"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button><div class="ft"><button class="when" hidden></button><time></time></div>';
   return li;
 }
+// Der Lichtschein im Kopf wandert bei jeder Änderung ein Stück
+const glow=()=>{if(!calm.matches)for(const i of document.querySelectorAll('.glow i'))i.style.transform=`translate(${Math.random()*130-65|0}px,${Math.random()*70-35|0}px) scale(${(.9+Math.random()*.5).toFixed(2)})`};
 // Texte und Anzahl aktualisieren
 function paint(){
   for(const x of s.items){
     let li=rows.get(x.id);if(!li)rows.set(x.id,li=row(x));
     const tx=li.querySelector('.tx');if(tx!==document.activeElement&&tx.textContent!==x.t)tx.textContent=x.t;
     li.querySelector('.rm').setAttribute('aria-label',x.t+' löschen');li.querySelector('.wa').setAttribute('aria-label','Ganze Liste per WhatsApp schicken');li.querySelector('time').textContent=dmy(x.c);
-    li.classList.toggle('pri',!!x.p);tx.setAttribute('aria-label',x.p?'Wichtige Aufgabe ändern':'Aufgabe ändern');
+    if(x.p&&li.isConnected&&!li.classList.contains('pri'))anim(li,[0,-5,5,-3,2,0].map(x=>({transform:`translateX(${x}px)`})),{duration:240,easing:'ease'});li.classList.toggle('pri',!!x.p);tx.setAttribute('aria-label',x.p?'Wichtige Aufgabe ändern':'Aufgabe ändern');
     const w=li.querySelector('.when'),b=li.querySelector('.be');w.hidden=!x.r;b.classList.toggle('on',!!x.r);
     b.setAttribute('aria-label',x.t+': Erinnerung einstellen');
     if(x.r){const h=when(x.r);if(w.dataset.h!==h){w.dataset.h=h;w.innerHTML='<svg><use href="#bell"/></svg>'+h}}
   }
   const o=s.items.length,c=o?o+(o>1?' Aufgaben':' Aufgabe'):'Alles frei';
-  if($('count').textContent!==c){$('count').textContent=c;anim($('count'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}])}
+  if($('count').textContent!==c){const up=(parseInt(c)||0)>(parseInt($('count').textContent)||0);$('count').textContent=c;anim($('count'),[{opacity:0,transform:`translateY(${up?70:-70}%) scale(.9)`},{opacity:1,transform:'none'}],{duration:300,easing:SPRING});glow()}
   $('note').hidden=!s.sample;
   root.style.colorScheme=s.mode;root.dataset.size=s.size;
   for(const g of document.querySelectorAll('.seg'))for(const b of g.children)b.setAttribute('aria-pressed',b.dataset.v===s[g.dataset.k]);
 }
 // Zeilen einsortieren: jede gleitet von ihrer alten an ihre neue Position
-function place(first){
+function place(first,dropId){
   const was=new Map(),els=()=>[...document.querySelectorAll('#lists li')].filter(e=>e.offsetParent);
   for(const e of els())was.set(e,e.getBoundingClientRect().top);
   const ids=new Set(s.items.map(x=>x.id));
@@ -308,23 +335,38 @@ function place(first){
   els().forEach((e,i)=>{
     for(const a of e.getAnimations())a.cancel();
     const y=was.get(e);
-    if(y===undefined)anim(e,[{opacity:0,transform:'translateY(-18px) scale(.97)'},{opacity:1,transform:'none'}],first?{delay:i*25,fill:'backwards',duration:240}:{});
-    else{const dy=y-e.getBoundingClientRect().top;if(Math.abs(dy)>1)anim(e,[{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:260})}
+    if(y===undefined){if(e.dataset.id==dropId)splash(e);else anim(e,[{opacity:0,transform:'translateY(-22px) scale(.94)'},{opacity:1,transform:'none'}],{delay:first?i*28:Math.min(i,8)*22,fill:'backwards',duration:300,easing:SPRING})}
+    else{const dy=y-e.getBoundingClientRect().top;if(Math.abs(dy)>1)anim(e,[{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:320,easing:SPRING,delay:Math.min(i,6)*8,fill:'backwards'})}
   });
+}
+// Ein Tropfen fällt vom Knopf auf die Liste, platscht auf und breitet sich zur Aufgabe aus
+function splash(li){
+  if(calm.matches)return;
+  const a=$('add').lastElementChild.getBoundingClientRect(),b=li.getBoundingClientRect(),x0=a.left+a.width/2-12,y0=a.top+a.height/2-12,x1=b.left+b.width/2,y1=Math.min(b.top+b.height/2,innerHeight-20);
+  const d=document.createElement('div');d.className='drop';document.body.append(d);
+  const T=170,at=(x,y,s,sy)=>`translate(${x}px,${y}px) scale(${s},${sy}) rotate(135deg)`;
+  d.animate([{transform:at(x0,y0,.5,.5),opacity:.6},{transform:at((x0+x1-12)/2,y0-14,1,1),opacity:1,offset:.35,easing:'ease-in'},{transform:at(x1-12,y1-12,.8,1.35),opacity:1}],{duration:T,easing:'ease-out',fill:'forwards'}).finished.then(()=>d.remove(),()=>d.remove());
+  const pct=(x1-b.left)/b.width*100;
+  li.animate([{clipPath:`circle(0px at ${pct}% 50%)`,transform:'scale(.96,.86)'},{clipPath:`circle(${b.width*.45}px at ${pct}% 50%)`,transform:'scale(1.015,1.06)',offset:.6},{clipPath:`circle(${b.width}px at ${pct}% 50%)`,transform:'none'}],{delay:T-10,duration:270,easing:EASE,fill:'backwards'});
+  setTimeout(()=>{
+    boom(x1,y1,14,7.5,-Math.PI/2,2.6,['#59b8ff','#1f3fd6','#a9dcff'],.028);
+    const o=document.createElement('div');o.className='ringo';o.style.left=x1-22+'px';o.style.top=y1-22+'px';document.body.append(o);
+    o.animate([{transform:'scale(.3)',opacity:.9},{transform:'scale(4.2)',opacity:0}],{duration:330,easing:'ease-out',fill:'forwards'}).finished.then(()=>o.remove(),()=>o.remove());
+  },T-10);
 }
 const change=()=>{s.sample=false;save();paint();window.todoStatus?.()};
 // Konfetti: klein pro Aufgabe, groß wenn alles fertig ist
 const COL=['#ffd23f','#1f3fd6','#ff5a4d','#2fc4ff','#ff7ac8','#fff'];let bits=[],run=0;
-function boom(x,y,n,pow,dir=-Math.PI/2,spread=Math.PI*2){
+function boom(x,y,n,pow,dir=-Math.PI/2,spread=Math.PI*2,cols=COL,fade=.009){
   if(calm.matches)return;
   for(let i=0;i<n;i++){const a=dir+(Math.random()-.5)*spread,v=pow*(.35+Math.random()*.65);
-    bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*7,h:4+Math.random()*6,a:Math.random()*6,va:(Math.random()-.5)*.4,c:COL[i%COL.length],o:i%4===0,l:1})}
+    bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*7,h:4+Math.random()*6,a:Math.random()*6,va:(Math.random()-.5)*.4,c:cols[i%cols.length],o:cols!==COL||i%4===0,l:1,f:fade})}
   if(!run){run=1;let last=0;const c=$('cf'),k=c.getContext('2d');
     requestAnimationFrame(function f(now){
       const q=Math.min(2.5,last?(now-last)/16.7:1);last=now;const r=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
       if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}
       k.setTransform(r,0,0,r,0,0);k.clearRect(0,0,W,H);
-      for(const b of bits){b.vx*=.985**q;b.vy=b.vy*.985**q+.32*q;b.x+=b.vx*q;b.y+=b.vy*q;b.a+=b.va*q;b.l-=.009*q;
+      for(const b of bits){b.vx*=.985**q;b.vy=b.vy*.985**q+.32*q;b.x+=b.vx*q;b.y+=b.vy*q;b.a+=b.va*q;b.l-=b.f*q;
         k.save();k.globalAlpha=Math.max(0,Math.min(1,b.l*3));k.translate(b.x,b.y);k.rotate(b.a);k.scale(1,Math.cos(b.a*2)*.8+.2);k.fillStyle=b.c;
         if(b.o){k.beginPath();k.arc(0,0,b.w/2,0,7);k.fill()}else k.fillRect(-b.w/2,-b.h/2,b.w,b.h);k.restore()}
       bits=bits.filter(b=>b.l>0&&b.y<H+30);
@@ -337,10 +379,10 @@ function party(){
   setTimeout(()=>boom(W/2,H*.35,110,15),220);setTimeout(()=>{boom(W*.2,H*.3,50,12);boom(W*.8,H*.3,50,12)},520);
 }
 async function remove(x){
-  const li=rows.get(x.id),b=li.querySelector('.rm').getBoundingClientRect();
+  const li=rows.get(x.id),b=li.querySelector('.rm').getBoundingClientRect(),lb=li.getBoundingClientRect(),suck=`${b.left-lb.left+b.width/2}px ${b.top-lb.top+b.height/2}px`;
   s.items=s.items.filter(y=>y!==x);change();
   if(s.items.length)boom(b.left+b.width/2,b.top+b.height/2,36,11);else party();
-  const a=anim(li,[{},{opacity:0,transform:'translateX(-60px)'}],{duration:130,easing:'ease-in',fill:'forwards'});
+  const a=anim(li,[{transformOrigin:suck},{transformOrigin:suck,transform:'scale(1.02,.98) rotate(-.6deg)',offset:.25},{transformOrigin:suck,opacity:0,transform:'scale(.05,.12) rotate(5deg)'}],{duration:190,easing:'ease-in',fill:'forwards'});
   await a?.finished.catch(()=>{});place();
 }
 function shut(d){
@@ -355,10 +397,10 @@ for(const d of[$('set'),$('rem'),$('book'),$('inc'),$('gow')]){
 $('dt').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
 $('add').onsubmit=e=>{e.preventDefault();const v=$('new').value.trim(),t=v.replace(/^!+\s*/,'');
   if(!t){anim($('add'),[0,-7,7,-4,4,0].map(x=>({transform:`translateX(${x}px)`})),{duration:240,easing:'ease'});return $('new').focus()}
-  s.items.unshift({id:Date.now(),t,p:v[0]==='!',c:Date.now()});$('new').value='';change();place()};
+  s.items.unshift({id:Date.now(),t,p:v[0]==='!',c:Date.now()});$('new').value='';const nid=s.items[0].id;change();place(false,nid);anim($('add').lastElementChild,[{transform:'scale(.92)'},{transform:'none'}],{duration:260,easing:SPRING})};
 const list=$('lists'),item=e=>s.items.find(x=>x.id==e.target.closest('li')?.dataset.id);
 list.onclick=e=>{
-  const x=item(e);if(!x)return;if(e.target.closest('.rm'))remove(x);else if(e.target.closest('.wa'))wa(s.items);else if(e.target.closest('.be,.when'))askTime(x)};
+  const x=item(e);if(!x)return;if(e.target.closest('.rm'))remove(x);else if(e.target.closest('.wa')){fly(e.target.closest('.wa').firstChild);wa(s.items)}else if(e.target.closest('.be,.when'))askTime(x)};
 const text=e=>e.target.textContent.replace(/\s+/g,' ').trim();
 // Änderungen sofort speichern; ein leeres Feld behält den alten Text
 list.addEventListener('input',e=>{if(e.target.matches('h2')){const c=secOf(e),n=text(e);if(n&&c){c.n=n.slice(0,60);delete c.src;save()}return}
@@ -382,7 +424,8 @@ function askTime(x){
   cur=x;$('rt').textContent=x.t;$('rtime').min=local(new Date());$('rtime').value=local(new Date(x.r||Date.now()+36e5));
   $('roff').hidden=!x.r;$('rpri').setAttribute('aria-checked',!!x.p);$('rem').showModal();
 }
-function setTime(ms){cur.r=ms;change();shut($('rem'))}
+function setTime(ms){cur.r=ms;change();shut($('rem'));if(ms){const b=rows.get(cur.id).querySelector('.be');
+  anim(b.firstChild,[0,-22,18,-14,9,0].map(x=>({transform:`rotate(${x}deg)`})),{duration:420,easing:'ease',delay:90});anim(b,[{transform:'scale(1)'},{transform:'scale(1.22)'},{transform:'none'}],{duration:300,easing:EASE,delay:90})}}
 $('pre').onclick=e=>{const n=e.target.dataset.n;if(!n)return;
   if(n==='m'){const d=new Date();d.setDate(d.getDate()+1);d.setHours(9,0,0,0);setTime(+d)}else setTime(Date.now()+n*6e4)};
 $('own').onsubmit=e=>{e.preventDefault();const v=+new Date($('rtime').value);if(v>Date.now())setTime(v);else anim($('rtime'),[0,-7,7,-4,4,0].map(x=>({transform:`translateX(${x}px)`})),{duration:240})};
@@ -451,6 +494,7 @@ async function openLink(k){
 }
 const go=u=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()};
 let busy=false;
+const fly=v=>anim(v,[{transform:'none'},{transform:'translate(26px,-26px) scale(.7)',opacity:0,offset:.5},{transform:'translate(-20px,20px) scale(.7)',opacity:0,offset:.51},{transform:'none',opacity:1}],{duration:380,easing:'ease-in-out'});
 async function wa(list){
   if(busy)return;busy=true;document.body.classList.add('busy');
   const title='Meine To-do-Liste vom '+dmy(Date.now())+' ('+list.length+(list.length===1?' Aufgabe':' Aufgaben')+')';
@@ -508,7 +552,18 @@ const toldMoved=n=>tell(!n?'Die Aufgaben hast du schon alle':n===1?'1 Aufgabe ü
 $('tst').hidden=LIVE;if(NATIVE){$('appsec').hidden=true;$('nsec').hidden=false}
 $('open').onclick=()=>{$('send').hidden=!CANSEND||!s.items.length;window.todoStatus?.();$('set').showModal()};
 $('close').onclick=()=>shut($('set'));
-$('set').addEventListener('click',e=>{const g=e.target.closest('.seg');if(g&&'v'in e.target.dataset){s[g.dataset.k]=e.target.dataset.v;save();paint()}});
+$('set').addEventListener('click',e=>{const g=e.target.closest('.seg');if(!g||!('v'in e.target.dataset))return;
+  const go=()=>{s[g.dataset.k]=e.target.dataset.v;save();paint()};
+  if(!document.startViewTransition||calm.matches)return go();
+  const x=e.clientX,y=e.clientY,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  document.startViewTransition(go).ready.then(()=>root.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:380,easing:'ease-in-out',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+});
+document.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('button,a.get');if(!b||b.disabled||calm.matches)return;
+  const q=b.getBoundingClientRect(),d=2*Math.hypot(Math.max(e.clientX-q.left,q.right-e.clientX),Math.max(e.clientY-q.top,q.bottom-e.clientY)),i=document.createElement('i');
+  b.classList.add('rp');i.className='rip';i.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-q.left-b.clientLeft-d/2}px;top:${e.clientY-q.top-b.clientTop-d/2}px`;
+  b.append(i);setTimeout(()=>i.remove(),420);
+},{passive:true});
 $('hb').onclick=()=>$('book').showModal();$('bx').onclick=()=>shut($('book'));
 $('send').onclick=()=>{const b=new TextEncoder().encode(JSON.stringify(s.items.map(({t,p,r,c})=>({t,p:!!p,r:r||null,c}))));
   location.href='todopro://import?d='+btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
