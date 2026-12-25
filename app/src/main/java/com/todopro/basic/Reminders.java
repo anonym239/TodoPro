@@ -158,6 +158,8 @@ final class Reminders {
     static synchronized void handle(Context c, Intent i) {
         if (i.getData() == null) return;
         String id = i.getData().getSchemeSpecificPart(), a = i.getAction();
+        if (!"fire".equals(a) && !"test".equals(a)) quiet();
+        if ("still".equals(a)) return;
         if ("test".equals(id)) {
             if ("test".equals(a)) fireTest(c); else { cleanTest(c); c.getSystemService(NotificationManager.class).cancel("test", 1); }
             return;
@@ -215,7 +217,7 @@ final class Reminders {
             .setSmallIcon(R.drawable.ic_stat).setLargeIcon(b).setColor(pri ? 0xffd92d20 : 0xff1f3fd6)
             .setContentTitle(o.optString("t")).setContentText(o.optString("b"))
             .setStyle(new Notification.BigTextStyle().bigText(o.optString("b")))
-            .setCategory(Notification.CATEGORY_REMINDER).setAutoCancel(true).setContentIntent(openApp(c))
+            .setCategory(Notification.CATEGORY_REMINDER).setAutoCancel(true).setContentIntent(openApp(c)).setDeleteIntent(intent(c, "still", id, null))
             .setShowWhen(true).setGroup("todo-" + id); // jede Aufgabe steht für sich
         if (test) m.setTimeoutAfter(30_000);
         else m.addAction(new Notification.Action.Builder(null, "Erledigt", intent(c, "done", id, o)).build())
@@ -224,28 +226,24 @@ final class Reminders {
         if (nm.areNotificationsEnabled() && nm.getCurrentInterruptionFilter() <= NotificationManager.INTERRUPTION_FILTER_ALL) buzz(c, pri);
     }
 
-    /** Drei Anschläge, dann ein satter, ausklingender Schlag und ein leises Nachpochen, im Takt des Glockentons. */
+    private static Vibrator motor;
+
+    /** Erkennungsrhythmus "bum bum BUUUM" mit voller Kraft: normal viermal (gut 6 Sekunden), bei Wichtig sechsmal (knapp 10). */
     private static void buzz(Context c, boolean pri) {
-        Vibrator v = Build.VERSION.SDK_INT >= 31 ? c.getSystemService(VibratorManager.class).getDefaultVibrator() : (Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
-        if (v == null || !v.hasVibrator()) return;
-        long[][] one = {{50, 150}, {60, 0}, {50, 190}, {60, 0}, {55, 225}, {105, 0}, {70, 255}, {40, 200}, {40, 150}, {40, 105}, {40, 65}, {40, 30}, {170, 0}, {35, 120}, {90, 0}, {35, 80}};
-        List<long[]> all = new ArrayList<>(Arrays.asList(one));
-        if (pri) { all.add(new long[]{260, 0}); all.addAll(Arrays.asList(one)); }
-        VibrationEffect e;
-        if (v.hasAmplitudeControl()) {
-            long[] t = new long[all.size()];
-            int[] a = new int[all.size()];
-            for (int k = 0; k < t.length; k++) { t[k] = all.get(k)[0]; a[k] = (int) all.get(k)[1]; }
-            e = VibrationEffect.createWaveform(t, a, -1);
-        } else {
-            // Motor kennt nur an und aus: Ausklingen durch kürzer werdende Stöße
-            long[] p = {0, 45, 65, 45, 65, 50, 105, 170, 25, 45, 30, 25, 150, 30, 90, 22}, w = new long[p.length * 2];
-            System.arraycopy(p, 0, w, 0, p.length);
-            System.arraycopy(p, 0, w, p.length, p.length);
-            w[p.length] = 300;
-            e = VibrationEffect.createWaveform(pri ? w : p, -1);
-        }
-        if (Build.VERSION.SDK_INT >= 33) v.vibrate(e, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM));
-        else v.vibrate(e, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
+        quiet();
+        motor = Build.VERSION.SDK_INT >= 31 ? c.getSystemService(VibratorManager.class).getDefaultVibrator() : (Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
+        if (motor == null || !motor.hasVibrator()) return;
+        // Lange Stöße, weil der Motor erst nach etwa 100 ms seine volle Kraft hat
+        long[] beat = {190, 90, 190, 90, 720, 330};
+        int n = pri ? 6 : 4;
+        long[] times = new long[1 + n * beat.length];
+        int[] power = new int[times.length];
+        for (int k = 1; k < times.length; k++) { times[k] = beat[(k - 1) % beat.length]; power[k] = k % 2 == 1 ? 255 : 0; }
+        VibrationEffect e = motor.hasAmplitudeControl() ? VibrationEffect.createWaveform(times, power, -1) : VibrationEffect.createWaveform(times, -1);
+        if (Build.VERSION.SDK_INT >= 33) motor.vibrate(e, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM));
+        else motor.vibrate(e, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
     }
+
+    /** Sofort still, wenn auf die Nachricht reagiert wird. */
+    static void quiet() { if (motor != null) motor.cancel(); }
 }
