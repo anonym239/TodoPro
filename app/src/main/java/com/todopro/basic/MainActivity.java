@@ -61,7 +61,18 @@ public class MainActivity extends Activity {
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); readImport(i); }
 
-    @Override protected void onResume() { super.onResume(); js("window.todoEvents&&todoEvents()"); }
+    @Override protected void onResume() { super.onResume(); js("window.todoEvents&&(todoEvents(),todoStatus())"); }
+
+    /** Kommt keine Frage mehr, weil sie abgelehnt wurde, führt der Knopf direkt in die Handy-Einstellungen. */
+    @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
+        super.onRequestPermissionsResult(code, p, r);
+        if (code == 2 && !Reminders.allowed(this)) openSettings();
+        js("todoStatus()");
+    }
+
+    private void openSettings() {
+        startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
+    }
 
     @Override protected void onDestroy() {
         if (live.get() == this) live = new WeakReference<>(null);
@@ -111,6 +122,15 @@ public class MainActivity extends Activity {
                 if (asked || Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
                 asked = true;
                 requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+            });
+        }
+        @JavascriptInterface public boolean canNotify() { return Reminders.allowed(getApplicationContext()); }
+        @JavascriptInterface public void test() { Reminders.test(getApplicationContext()); }
+        @JavascriptInterface public void enable() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
+                else openSettings();
             });
         }
         @JavascriptInterface public String takeEvents() { return Reminders.takeEvents(getApplicationContext()); }
