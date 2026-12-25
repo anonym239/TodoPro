@@ -10,21 +10,19 @@ for m in re.finditer(r'<node [^>]*>',t):
     a=re.search(r' text=\"([^\"]*)\"',n);d=re.search(r'content-desc=\"([^\"]*)\"',n)
     if re.fullmatch(r'''$1''',(a and a.group(1)) or (d and d.group(1)) or '',re.I):
         b=list(map(int,re.findall(r'\d+',re.search(r'bounds=\"([^\"]*)\"',n).group(1))));print((b[0]+b[2])//2,(b[1]+b[3])//2);break"); echo "tap $1 -> $x"; [ -n "$x" ] && adb shell input tap $x; sleep 2; }
-adb install -r app/build/outputs/apk/release/app-release.apk
-adb logcat -c
-adb shell am start -W -n $P/.MainActivity; sleep 8; shot 1-start
+adb install -r app/build/outputs/apk/release/app-release.apk; adb logcat -c
+adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 8
 now=$(adb shell date +%s | tr -d '\r')
 d=$(python3 -c "
 import json,base64
-print(base64.urlsafe_b64encode(json.dumps([{'t':'Miete zahlen','p':True,'r':($now+75)*1000},{'t':'Brot kaufen','p':False,'r':($now+80)*1000}]).encode()).decode().rstrip('='))")
-adb shell am start -W -a android.intent.action.VIEW -d "'todopro://import?d=$d'" $P; sleep 3; shot 2-frage
-tap '(Übernehmen|ÜBERNEHMEN)'; sleep 2; shot 3-erlaubnis
-tap '(Allow|Zulassen)'; shot 4-liste
-echo '--- Rechte'; adb shell dumpsys package $P | grep -E 'POST_NOTIF|EXACT'
-echo '--- Wecker'; adb shell dumpsys alarm | grep -A6 "$P" | head -40
-adb shell input keyevent HOME; adb shell am kill $P
-sleep 85; shot 5-danach
-echo '--- Nachrichten'; adb shell dumpsys notification --noredact | grep -E "pkg=$P|android.title|android.text" | head -20
-adb shell cmd statusbar expand-notifications; sleep 3; shot 6-offen
-tap '(Erledigt)'; adb shell cmd statusbar collapse; adb shell am start -W -n $P/.MainActivity; sleep 4; shot 7-nach-erledigt
-echo '--- Log'; adb logcat -d | grep -iE "AndroidRuntime|todopro|chromium.*(CONSOLE|Uncaught)" | tail -60
+print(base64.urlsafe_b64encode(json.dumps([{'t':'Miete zahlen','p':True},{'t':'Brot kaufen','p':False}]).encode()).decode().rstrip('='))")
+adb shell am start -W -a android.intent.action.VIEW -d "'todopro://import?d=$d'" $P >/dev/null; sleep 3
+tap '(Übernehmen|ÜBERNEHMEN)'; shot 1-liste
+tap 'Brot kaufen: Erinnerung einstellen'; tap 'In 15 Min'; sleep 1; tap "Don.t allow"; shot 2-abgelehnt
+tap 'Einschalten'; shot 3-frage; tap 'Allow'; sleep 1; shot 4-erlaubt
+echo '--- Wecker'; adb shell dumpsys alarm | grep -iE "alarmclock|$P" | head -12
+tap 'Einstellungen.*'; adb shell input swipe 500 1900 500 900; sleep 1; shot 5-einst
+tap 'Nachricht testen.*'; adb shell input keyevent HOME; adb shell am kill $P; sleep 14; shot 6-test
+echo '--- Nachrichten'; adb shell dumpsys notification --noredact | grep -E "pkg=$P|android.title|android.text" | head
+adb shell cmd statusbar expand-notifications; sleep 3; shot 7-offen
+echo '--- Log'; adb logcat -d | grep -E "FATAL|Uncaught" | tail
