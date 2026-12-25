@@ -12,17 +12,16 @@ for m in re.finditer(r'<node [^>]*>',t):
         b=list(map(int,re.findall(r'\d+',re.search(r'bounds=\"([^\"]*)\"',n).group(1))));print((b[0]+b[2])//2,(b[1]+b[3])//2);break"); echo "tap $1 -> $x"; [ -n "$x" ] && adb shell input tap $x; sleep 2; }
 adb install -r app/build/outputs/apk/release/app-release.apk; adb logcat -c
 adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 8
-now=$(adb shell date +%s | tr -d '\r')
 d=$(python3 -c "
 import json,base64
-print(base64.urlsafe_b64encode(json.dumps([{'t':'Miete zahlen','p':True},{'t':'Brot kaufen','p':False}]).encode()).decode().rstrip('='))")
-adb shell am start -W -a android.intent.action.VIEW -d "'todopro://import?d=$d'" $P >/dev/null; sleep 3
-tap '(Übernehmen|ÜBERNEHMEN)'; shot 1-liste
-adb shell input tap 756 946; sleep 2; shot 1b-glocke; adb shell input tap 290 1319; sleep 2; sleep 1; tap "Don.*t allow"; shot 2-abgelehnt
-adb shell input tap 540 999; sleep 2; shot 3-frage; tap 'Allow'; sleep 1; shot 4-erlaubt
-echo '--- Wecker'; adb shell dumpsys alarm | grep -iE "alarmclock|$P" | head -12
-adb shell input tap 900 238; sleep 2; shot 5-einst
-adb shell input tap 540 1796; sleep 1; adb shell input keyevent HOME; adb shell am kill $P; sleep 14; shot 6-test
-echo '--- Nachrichten'; adb shell dumpsys notification --noredact | grep -E "pkg=$P|android.title|android.text" | head
-adb shell cmd statusbar expand-notifications; sleep 3; shot 7-offen
+print(base64.urlsafe_b64encode(json.dumps([{'t':'Miete zahlen','p':1,'c':1798000000000},{'t':'Brot kaufen'}]).encode()).decode().rstrip('='))")
+adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "'https://todo-list43.netlify.app/teilen#d=$d'" $P; sleep 3; shot 1-link
+adb shell input tap 540 1700; sleep 1; ui > out/u.xml
+adb shell input tap 540 1950; sleep 2; shot 2-nach
+adb shell input tap 900 238; sleep 2; shot 3-einst
+adb shell input tap 540 1870; sleep 3; shot 4-json-teilen; ui | grep -oE 'text="[^"]+"' | head -20
+adb shell input keyevent BACK; sleep 2; shot 5-zurueck
+echo '{"app":"TodoPro","todos":[{"text":"Aus Datei","wichtig":true}]}' > /tmp/a.json; adb push /tmp/a.json /sdcard/Download/a.json
+adb shell input tap 540 2190; sleep 4; shot 6-datei
+tap 'a.json'; sleep 3; shot 7-aus-datei
 echo '--- Log'; adb logcat -d | grep -E "FATAL|Uncaught" | tail
