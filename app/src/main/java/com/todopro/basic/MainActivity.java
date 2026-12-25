@@ -3,18 +3,16 @@ package com.todopro.basic;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.util.Base64;
 import android.webkit.*;
-import java.io.IOException;
+import java.io.*;
 import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
-import org.json.JSONArray;
+import org.json.JSONObject;
 
 /** Zeigt die Oberfläche aus dem Ordner web an, komplett offline. */
 public class MainActivity extends Activity {
@@ -22,7 +20,8 @@ public class MainActivity extends Activity {
     private static WeakReference<MainActivity> live = new WeakReference<>(null);
     private WebView web;
     private boolean ready, asked;
-    private JSONArray pending;
+    private String pending;
+    private ValueCallback<Uri[]> picker;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override protected void onCreate(Bundle state) {
@@ -54,6 +53,15 @@ public class MainActivity extends Activity {
                 return true;
             }
             @Override public void onPageFinished(WebView v, String url) { ready = true; deliver(); }
+        });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (picker != null) picker.onReceiveValue(null);
+                picker = cb;
+                try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 7); }
+                catch (Exception e) { picker = null; return false; }
+                return true;
+            }
         });
         web.loadUrl("https://" + HOST + "/index.html");
         if (state == null) readImport(getIntent());
@@ -93,25 +101,39 @@ public class MainActivity extends Activity {
         if (a != null) a.runOnUiThread(() -> a.js("window.todoEvents&&todoEvents()"));
     }
 
-    /** Aufgaben, die die Webseite über todopro://import schickt. Fragt immer erst nach. */
+    @Override protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != 7 || picker == null) return;
+        picker.onReceiveValue(result == RESULT_OK && data != null && data.getData() != null ? new Uri[]{data.getData()} : null);
+        picker = null;
+    }
+
+    /** Aufgaben aus einem Link oder einer JSON-Datei. Die Oberfläche fragt immer erst nach. */
     private void readImport(Intent i) {
-        Uri u = i == null ? null : i.getData();
-        if (u == null || !"todopro".equals(u.getScheme()) || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        if (i == null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        Uri u = Intent.ACTION_SEND.equals(i.getAction()) ? (Uri) i.getParcelableExtra(Intent.EXTRA_STREAM) : i.getData();
+        if (u == null || u.getScheme() == null) return;
         try {
-            String d = u.getQueryParameter("d");
-            JSONArray a = new JSONArray(new String(Base64.decode(d, Base64.URL_SAFE), StandardCharsets.UTF_8));
-            if (a.length() == 0) return;
-            new AlertDialog.Builder(this)
-                .setTitle("Aufgaben übernehmen?")
-                .setMessage(a.length() == 1 ? "Eine Aufgabe von der Webseite in die App holen." : a.length() + " Aufgaben von der Webseite in die App holen.")
-                .setPositiveButton("Übernehmen", (x, y) -> { pending = a; deliver(); })
-                .setNegativeButton("Abbrechen", null).show();
-        } catch (Exception ignored) { }
+            switch (u.getScheme()) {
+                case "todopro": pending = u.getQueryParameter("d"); break;
+                case "https": pending = u.getFragment() != null && u.getFragment().startsWith("d=") ? u.getFragment().substring(2) : null; break;
+                case "content":
+                    try (InputStream in = getContentResolver().openInputStream(u)) {
+                        ByteArrayOutputStream out = new ByteArrayOutputStream();
+                        byte[] b = new byte[8192];
+                        for (int n; (n = in.read(b)) > 0 && out.size() < 2_000_000; ) out.write(b, 0, n);
+                        pending = new String(out.toByteArray(), StandardCharsets.UTF_8);
+                    }
+                    break;
+                default: return;
+            }
+        } catch (Exception e) { pending = null; }
+        deliver();
     }
 
     private void deliver() {
         if (!ready || pending == null) return;
-        js("todoImport(" + pending + ")");
+        js("todoOffer(" + JSONObject.quote(pending) + ")");
         pending = null;
     }
 
@@ -123,6 +145,14 @@ public class MainActivity extends Activity {
                 asked = true;
                 requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
             });
+        }
+        @JavascriptInterface public void shareFile(String name, String json) {
+            try {
+                Uri u = Files.write(getApplicationContext(), name, json);
+                Intent i = new Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                i.setClipData(android.content.ClipData.newRawUri(name, u));
+                runOnUiThread(() -> startActivity(Intent.createChooser(i, "Liste schicken")));
+            } catch (IOException ignored) { }
         }
         @JavascriptInterface public boolean canNotify() { return Reminders.allowed(getApplicationContext()); }
         @JavascriptInterface public void test() { Reminders.test(getApplicationContext()); }

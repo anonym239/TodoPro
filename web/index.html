@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TodoPro</title>
-<meta name="claude:search" content="Einfache To-do-Liste auf Deutsch, ein schlichter Aufgabenplaner mit großer Schrift und schnellen Animationen. Aufgaben eintragen, durch Antippen direkt ändern und mit dem Löschen-Knopf entfernen, dazu Konfetti. Glocke für Erinnerungen, Ausrufezeichen vor dem Text für wichtige Aufgaben, Handbuch in den Einstellungen. In den Einstellungen: Schriftgröße, Farben, APK-Download für Android. Kobaltblauer Kopf, weiße Liste, gelbe Knöpfe.">
+<meta name="claude:search" content="Einfache To-do-Liste auf Deutsch, ein schlichter Aufgabenplaner mit großer Schrift und schnellen Animationen. Aufgaben eintragen, durch Antippen direkt ändern und mit dem Löschen-Knopf entfernen, dazu Konfetti. Glocke für Erinnerungen, Ausrufezeichen vor dem Text für wichtige Aufgaben, Handbuch in den Einstellungen, Teilen per WhatsApp und als JSON-Datei. In den Einstellungen: Schriftgröße, Farben, APK-Download für Android. Kobaltblauer Kopf, weiße Liste, gelbe Knöpfe.">
 <meta name="theme-color" content="#1f3fd6">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="TodoPro">
 <style>
 @font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
 :root{color-scheme:light dark;font-size:18px;--bg:light-dark(#fff,#10131f);--ink:light-dark(#12162b,#f1f3ff);--soft:light-dark(#555b73,#a9b0cb);--line:light-dark(#e3e5ee,#282d42);--top:light-dark(#1f3fd6,#1a34b0);--link:light-dark(#1f3fd6,#9db0ff);--red:light-dark(#b3261e,#ff9d94);--sun:#ffd23f;--ease:cubic-bezier(.22,1,.36,1)}
@@ -32,6 +35,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:
 <symbol id="icon" viewBox="0 0 108 108"><rect width="108" height="108" rx="26" fill="url(#g1)" stroke="none"/><path d="M0 82C30 60 74 62 108 30v52a26 26 0 0 1-26 26H26A26 26 0 0 1 0 82z" fill="#0f2596" opacity=".45" stroke="none"/><g transform="rotate(-8 54 54)"><path d="M44 80a10 10 0 0 0 20 0z" fill="#fff" stroke="none"/><circle cx="54" cy="19" r="5" fill="#fff" stroke="none"/><path d="M54 20c-14 0-23 10-23 25v14l-8 11c-2 3 0 6 3 6h56c3 0 5-3 3-6l-8-11V45c0-15-9-25-23-25z" fill="url(#g2)" stroke="none"/><path d="M41 50l10 10 17-19" stroke="#12236f" stroke-width="8" fill="none"/></g><circle cx="83" cy="27" r="9" fill="#ff5a4d" stroke="#fff" stroke-width="4"/></symbol>
 <symbol id="mono" viewBox="16 10 76 84"><mask id="mk"><rect width="108" height="108" fill="#fff"/><path d="M41 50l10 10 17-19" stroke="#000" stroke-width="9" fill="none"/></mask><path d="M44 81a10 10 0 0 0 20 0z" fill="currentColor" stroke="none"/><circle cx="54" cy="19" r="5" fill="currentColor" stroke="none"/><path mask="url(#mk)" d="M54 20c-14 0-23 10-23 25v14l-8 11c-2 3 0 6 3 6h56c3 0 5-3 3-6l-8-11V45c0-15-9-25-23-25z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="bell" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 4h16l-2-4V9a6 6 0 0 0-6-6zM10 20h4"/></symbol>
+<symbol id="plane" viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></symbol>
 <symbol id="siren" viewBox="0 0 24 24"><path d="M6 18v-5a6 6 0 0 1 12 0v5z" fill="currentColor"/><path d="M4 21h16M12 2v2M3 6l2 1M21 6l-2 1"/></symbol></svg>
 <style>
 header{background:var(--top);color:#fff;padding-block:14px 24px;transition:background .18s}
@@ -60,8 +64,13 @@ li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);b
 .tx:focus{background:light-dark(#fff6d1,#2b2a20);box-shadow:0 0 0 2.5px var(--sun)}
 .when{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px 0 8px;margin:0 0 4px;border-radius:10px;font-size:.85rem;font-weight:700;color:var(--link);background:light-dark(#e9edff,#1d2549)}
 .when svg{width:18px;height:18px}
-li.pri::after{content:"";position:absolute;left:0;top:12px;bottom:12px;width:5px;border-radius:5px;background:#e5382b}
-li.pri .mid{padding-left:18px}
+#todo{padding-top:8px}
+#todo li{border:1.5px solid var(--line);border-radius:18px;padding:3px 7px 3px 16px;margin-bottom:10px}
+:root[data-size=xl] #todo li{padding-bottom:8px}
+#todo li{flex-wrap:wrap}.mid{flex:1 1 0}.ft{order:3;flex:1 0 100%;display:flex;align-items:center;gap:8px;padding:2px 3px 5px 0}
+.ft time{margin-left:auto;font-size:14px;color:var(--soft)}.ft .when{margin:0;font-size:min(.85rem,18px)}
+.wa{flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;margin:-4px 0 -4px -6px}.wa svg{box-sizing:content-box;padding:7px;border-radius:50%;background:#12833f;color:#fff}
+#todo li.pri{border-left:7px solid #e5382b;padding-left:12px}
 @keyframes ring{0%,100%{transform:none}15%,55%{transform:rotate(-14deg)}35%,75%{transform:rotate(14deg)}}
 :root[data-size=xl] li{flex-wrap:wrap;justify-content:flex-end;padding-bottom:8px}:root[data-size=xl] .mid{flex:1 1 60%}:root[data-size=xl] li::before{content:"";order:1;flex-basis:100%}:root[data-size=xl] .rm,:root[data-size=xl] .be{order:2}
 .be{flex:none;display:grid;justify-items:center;align-content:center;gap:4px;min-width:66px;min-height:56px;padding:6px 4px;border-radius:14px;color:var(--link);background:light-dark(#e9edff,#1d2549);margin-left:6px}
@@ -85,16 +94,16 @@ li.pri .mid{padding-left:18px}
 <p id="moved" role="status" hidden></p>
 <div id="noff" role="alert" hidden><b>Benachrichtigungen sind aus</b>Ohne sie kann dich die App nicht erinnern.<button id="non">Einschalten</button></div>
 <ul id="todo" aria-label="Offene Aufgaben"></ul>
-<div id="empty" hidden><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><path class="ray" d="M60 6v10M60 104v10M6 60h10M104 60h10M22 22l7 7M91 91l7 7M98 22l-7 7M29 91l-7 7"/><circle cx="60" cy="60" r="34"/><path class="tick" d="M45 61l11 11 20-22"/></svg><b>Keine Aufgaben mehr</b>Oben kannst du eine neue Aufgabe eintragen.</div>
+<div id="empty" hidden><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><path class="ray" d="M60 6v10M60 104v10M6 60h10M104 60h10M22 22l7 7M91 91l7 7M98 22l-7 7M29 91l-7 7"/><circle cx="60" cy="60" r="34"/><path class="tick" d="M45 61l11 11 20-22"/></svg><b>Keine Aufgaben mehr</b></div>
 
 <p id="note" hidden>Beispielaufgaben zum Ausprobieren. Tippe auf den Text, um ihn zu ändern.</p>
 </main>
 
 <style>
 dialog{border:0;padding:0;width:100%;max-width:620px;max-height:92%;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
-#set,#rem,#book{margin:auto auto 0;border-radius:26px 26px 0 0}
+#set,#rem,#book,#inc{margin:auto auto 0;border-radius:26px 26px 0 0}
 dialog::backdrop{background:#080b1a99;animation:fade .15s both}
-#set[open],#rem[open],#book[open]{animation:up .24s var(--ease)}
+#set[open],#rem[open],#book[open],#inc[open]{animation:up .24s var(--ease)}
 dialog.out{animation:down .14s ease-in both!important}
 dialog.out::backdrop{animation:fade .14s reverse both}
 @keyframes up{from{transform:translateY(100%)}}@keyframes down{to{transform:translateY(100%)}}
@@ -112,7 +121,9 @@ h4{font-size:1rem;margin:20px 0 8px}
 .seg i{width:38px;height:38px;border-radius:50%;border:2px solid var(--soft)}
 .li{background:#fff}.da{background:#10131f}.au{background:linear-gradient(90deg,#fff 50%,#10131f 50%)}
 .get{width:100%;display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:16px;background:var(--sun);color:#12162b;text-align:start}.get b{display:block}
-a.get{text-decoration:none}.get+.get{margin-top:8px}.blue{background:var(--top);color:#fff}.line{background:none;color:inherit;border:2px solid var(--line)}
+a.get{text-decoration:none}.get+.get{margin-top:8px}.green{background:#12833f;color:#fff}#ios p{margin:0;color:var(--soft)}
+#inl{margin:12px 0 18px;padding-left:1.5em;max-height:45vh;overflow:auto;overflow-wrap:anywhere}#inl li{display:list-item;border:0;padding:5px 0;background:none}#inl li.pri::marker{color:#e5382b;font-weight:800}#ino{justify-content:center;font-weight:700}#inx{width:100%;margin-top:8px;font-weight:700;color:var(--link)}
+.blue{background:var(--top);color:#fff}.line{background:none;color:inherit;border:2px solid var(--line)}
 </style>
 <style>
 #ban{position:fixed;z-index:9;inset:12px 12px auto;margin:auto;max-width:560px;padding:16px;border-radius:24px;background:light-dark(#fff,#20263c);color:var(--ink);box-shadow:0 12px 40px #0006;transition:transform .24s var(--ease),visibility .24s}
@@ -142,10 +153,17 @@ a.get{text-decoration:none}.get+.get{margin-top:8px}.blue{background:var(--top);
 <button class="sw" id="rpri" role="switch"><svg width="30" height="30"><use href="#siren"/></svg>Wichtig<i></i></button>
 <button id="roff">Erinnerung löschen</button>
 </div></dialog>
+<dialog id="inc" aria-labelledby="inh"><div><h3 id="inh"></h3><ol id="inl"></ol><button class="get" id="ino">Übernehmen</button><button id="inx">Nicht jetzt</button></div></dialog>
 <dialog id="set" aria-labelledby="st"><div>
 <div class="hd"><h3 id="st">Einstellungen</h3><button id="close" aria-label="Schließen"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <h4>Schriftgröße</h4><div class="seg" data-k="size"><button data-v=""><span class="a" style="font-size:20px" aria-hidden="true">A</span>Normal</button><button data-v="l"><span class="a" style="font-size:28px" aria-hidden="true">A</span>Groß</button><button data-v="xl"><span class="a" style="font-size:36px" aria-hidden="true">A</span>Sehr groß</button></div>
 <h4>Farben</h4><div class="seg" data-k="mode"><button data-v="light"><i class="li"></i>Hell</button><button data-v="dark"><i class="da"></i>Dunkel</button><button data-v=""><i class="au"></i>Wie Handy</button></div>
+<h4>Teilen und sichern</h4>
+<button class="get green" id="wal"><svg width="28" height="28"><use href="#plane"/></svg><span><b>Liste per WhatsApp schicken</b>Zum Lesen und Übernehmen</span></button>
+<button class="get line" id="jout"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><span><b>JSON-Datei schicken</b><span id="jt">Oder auf dem Gerät sichern</span></span></button>
+<button class="get line" id="jin"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span><b>JSON-Datei hinzufügen</b><span id="je">Aufgaben aus einer Datei holen</span></span></button>
+<input type="file" id="jf" accept=".json,application/json,text/plain" hidden>
+<section id="ios" hidden><h4>App fürs iPhone</h4><p>In Safari auf <b>Teilen</b> tippen, dann auf <b>Zum Home-Bildschirm</b>.</p></section>
 <section id="appsec"><h4>App fürs Handy</h4>
 <a class="get" id="apk" href="https://github.com/anonym239/TodoPro/releases/latest/download/TodoPro.apk"><svg width="56" height="56"><use href="#icon"/></svg><span><b>.apk herunterladen</b>Für Android</span></a>
 <button class="get blue" id="send" hidden><svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 12h12M11 7l5 5-5 5M20 4v16"/></svg><span><b>In die App übertragen</b>Erst die App installieren</span></button></section>
@@ -168,6 +186,8 @@ a.get{text-decoration:none}.get+.get{margin-top:8px}.blue{background:var(--top);
 <li><span class=red><svg width="26" height="26" viewBox="0 0 24 24"><use href="#siren"/></svg></span><div><h4>Wichtig an und aus</h4><p>Auf die Glocke tippen und unten <b>Wichtig</b> umschalten.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><div><h4>Fertig oder löschen</h4><p>Auf <b>Löschen</b> tippen. Die Aufgabe ist dann endgültig weg.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 20l5-12 7 7zM15 4v2M20 9h-2M19 4l-2 2"/></svg></span><div><h4>Konfetti</h4><p>Für jede fertige Aufgabe ein bisschen, und ganz viel, wenn alles geschafft ist.</p></div></li>
+<li><span><svg width="26" height="26"><use href="#plane"/></svg></span><div><h4>Per WhatsApp schicken</h4><p>Der kleine grüne Knopf schickt eine Aufgabe. Die ganze Liste schickst du in den Einstellungen. Wer die Nachricht bekommt, kann alles lesen und mit dem Link übernehmen.</p></div></li>
+<li><span><svg width="26" height="26"><use href="#plane"/></svg></span><div><h4>JSON-Datei</h4><p>In den Einstellungen kannst du deine Liste als Datei schicken oder sichern und eine Datei hinzufügen. Doppelte Aufgaben werden übersprungen.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 19l5-13 5 13M5 14h6M15 19l3-8 3 8M16 16h4"/></svg></span><div><h4>Schrift und Farben</h4><p>In den Einstellungen: Schrift Normal, Groß oder Sehr groß, Farben Hell, Dunkel oder wie dein Handy.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 12h12M11 7l5 5-5 5M20 4v16"/></svg></span><div><h4>Von der Webseite in die App</h4><p>App installieren, die Webseite auf dem Handy öffnen, dann <b>Einstellungen</b> und <b>In die App übertragen</b>.</p></div></li></ul></div></dialog>
 <script>
@@ -179,17 +199,25 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)'),EASE='cubic-bezier(.22,
 let s={mode:'',size:'',sample:!LIVE,items:LIVE?[]:['Beim Arzt anrufen','Milch und Brot kaufen','Wäsche aufhängen'].map((t,i)=>({id:i+1,t,p:!i,...(i===1&&{r:Date.now()+36e5})}))};
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.items))s={mode:'',size:'',...v,items:v.items.filter(x=>!x.d)}}catch{}
 // Einmalig: Aufgaben der alten Todo-Pro-Seite aus dem Speicher dieses Browsers holen
+const born=o=>{const n=+(String(o.taskId||'').match(/_(\d{13})_/)||[])[1]||(typeof o.createdAt==='number'?o.createdAt:0);return n>1e12?n:Date.now()};
 function oldTasks(){
   const out=[],seen=new Set(s.sample?[]:s.items.map(x=>x.t.toLowerCase()));
-  const add=(v,o={})=>{if(typeof v!=='string')return;const p=/^\s*!/.test(v)||o.priority==='high'||o.prio===true||o.priority===true,rt=[o.reminderAt,o.reminder,o.remindAt].find(y=>typeof y==='number'&&y>Date.now());const t=v.replace(/\s+/g,' ').trim().replace(/^!+\s*/,'').slice(0,300),k=t.toLowerCase();if(t&&!seen.has(k)){seen.add(k);out.push({t,p,...(rt&&{r:rt})})}};
+  const add=(v,o={})=>{if(typeof v!=='string')return;const p=/^\s*!/.test(v)||o.high===true||o.priority==='high'||o.prio===true||o.priority===true,rt=[o.reminderAt,o.reminder,o.remindAt].find(y=>typeof y==='number'&&y>Date.now());const t=v.replace(/\s+/g,' ').trim().replace(/^!+\s*/,'').slice(0,300),k=t.toLowerCase();if(t&&!seen.has(k)){seen.add(k);out.push({t,p,c:born(o),...(rt&&{r:rt})})}};
   const read=(v,named)=>{
     if(!Array.isArray(v)){if(v&&typeof v==='object')for(const[k,w]of Object.entries(v))if(Array.isArray(w)&&!SKIP.test(k))read(w,named||NAME.test(k));return}
     for(const x of v){
       if(typeof x==='string'){if(named)add(x)}
-      else if(x&&typeof x==='object'&&!(x.done||x.completed||x.checked||x.erledigt||x.deleted))add([x.text,x.title,x.task,x.name,x.content,x.label,x.t].find(y=>typeof y==='string'&&y.trim()),x);
+      else if(x&&typeof x==='object'&&!(x.done||x.completed||x.checked||x.erledigt||x.deleted))add([x.txt,x.text,x.title,x.task,x.name,x.content,x.label,x.t].find(y=>typeof y==='string'&&y.trim()),x);
     }
   };
   const NAME=/todo|task|aufgabe|list|item/i,SKIP=/histor|archiv|done|complet|erledigt|delet|trash|setting|verlauf|whatsnew/i;
+  // Genau das Format der alten Seite: todopro_v11_tasks und todopro_v11_alarms
+  const v11=localStorage.getItem('todopro_v11_tasks');
+  if(v11){
+    let al={};try{al=JSON.parse(localStorage.getItem('todopro_v11_alarms'))||{}}catch{}
+    const ms=a=>{const v=a&&typeof a==='object'?a.time??a.ts??a.at??a.when??a.timestamp:a,n=typeof v==='string'&&!/^\d+$/.test(v)?Date.parse(v):+v;return n>0?n:undefined};
+    read(JSON.parse(v11).map(x=>({...x,reminderAt:ms(al[x.taskId])})),true);return out;
+  }
   for(let i=0;i<localStorage.length;i++){
     const k=localStorage.key(i);if(k===KEY||SKIP.test(k))continue;
     const raw=localStorage.getItem(k);let v;
@@ -210,6 +238,7 @@ const save=()=>{
 const rows=new Map();
 const anim=(el,f,o)=>calm.matches?null:el.animate(f,{duration:200,easing:EASE,...o});
 
+const dmy=c=>new Date(c).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'});
 const hm=d=>d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
 function when(r){
   const d=new Date(r),n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
@@ -217,7 +246,7 @@ function when(r){
 }
 function row(x){
   const li=document.createElement('li');li.dataset.id=x.id;
-  li.innerHTML='<div class="mid"><div class="tx" role="textbox" aria-label="Aufgabe ändern" contenteditable="plaintext-only" enterkeyhint="done" spellcheck="false"></div><button class="when" hidden></button></div><button class="be"><svg width="24" height="24"><use href="#bell"/></svg><small>Erinnern</small></button><button class="rm"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg><small>Löschen</small></button>';
+  li.innerHTML='<div class="mid"><div class="tx" role="textbox" aria-label="Aufgabe ändern" contenteditable="plaintext-only" enterkeyhint="done" spellcheck="false"></div></div><button class="be"><svg width="24" height="24"><use href="#bell"/></svg><small>Erinnern</small></button><button class="rm"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg><small>Löschen</small></button><div class="ft"><button class="wa"><svg width="18" height="18"><use href="#plane"/></svg></button><button class="when" hidden></button><time></time></div>';
   return li;
 }
 // Texte und Anzahl aktualisieren
@@ -225,7 +254,7 @@ function paint(){
   for(const x of s.items){
     let li=rows.get(x.id);if(!li)rows.set(x.id,li=row(x));
     const tx=li.querySelector('.tx');if(tx!==document.activeElement&&tx.textContent!==x.t)tx.textContent=x.t;
-    li.lastChild.setAttribute('aria-label',x.t+' löschen');
+    li.querySelector('.rm').setAttribute('aria-label',x.t+' löschen');li.querySelector('.wa').setAttribute('aria-label',x.t+' per WhatsApp schicken');li.querySelector('time').textContent=dmy(x.c);
     li.classList.toggle('pri',!!x.p);tx.setAttribute('aria-label',x.p?'Wichtige Aufgabe ändern':'Aufgabe ändern');
     const w=li.querySelector('.when'),b=li.querySelector('.be');w.hidden=!x.r;b.classList.toggle('on',!!x.r);
     b.setAttribute('aria-label',x.t+': Erinnerung einstellen');
@@ -277,7 +306,7 @@ function party(){
   setTimeout(()=>boom(W/2,H*.35,110,15),220);setTimeout(()=>{boom(W*.2,H*.3,50,12);boom(W*.8,H*.3,50,12)},520);
 }
 async function remove(x){
-  const li=rows.get(x.id),b=li.lastChild.getBoundingClientRect();
+  const li=rows.get(x.id),b=li.querySelector('.rm').getBoundingClientRect();
   s.items=s.items.filter(y=>y!==x);change();
   if(s.items.length)boom(b.left+b.width/2,b.top+b.height/2,36,11);else party();
   const a=anim(li,[{},{opacity:0,transform:'translateX(-60px)'}],{duration:130,easing:'ease-in',fill:'forwards'});
@@ -288,16 +317,16 @@ function shut(d){
   if(calm.matches)return d.close();
   d.classList.add('out');setTimeout(()=>{d.classList.remove('out');d.close()},130);
 }
-for(const d of[$('set'),$('rem'),$('book')]){
+for(const d of[$('set'),$('rem'),$('book'),$('inc')]){
   d.addEventListener('cancel',e=>{e.preventDefault();shut(d)});
   d.addEventListener('click',e=>{if(e.target===d)shut(d)});
 }
 $('dt').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
 $('add').onsubmit=e=>{e.preventDefault();const v=$('new').value.trim(),t=v.replace(/^!+\s*/,'');
   if(!t){anim($('add'),[0,-7,7,-4,4,0].map(x=>({transform:`translateX(${x}px)`})),{duration:240,easing:'ease'});return $('new').focus()}
-  s.items.unshift({id:Date.now(),t,p:v[0]==='!'});$('new').value='';change();place()};
+  s.items.unshift({id:Date.now(),t,p:v[0]==='!',c:Date.now()});$('new').value='';change();place()};
 const list=$('todo'),item=e=>s.items.find(x=>x.id==e.target.closest('li')?.dataset.id);
-list.onclick=e=>{const x=item(e);if(!x)return;if(e.target.closest('.rm'))remove(x);else if(e.target.closest('.be,.when'))askTime(x)};
+list.onclick=e=>{const x=item(e);if(!x)return;if(e.target.closest('.rm'))remove(x);else if(e.target.closest('.wa'))wa([x]);else if(e.target.closest('.be,.when'))askTime(x)};
 const text=e=>e.target.textContent.replace(/\s+/g,' ').trim();
 // Änderungen sofort speichern; ein leeres Feld behält den alten Text
 list.addEventListener('input',e=>{const x=item(e),t=text(e);if(x&&t){x.t=t;change()}});
@@ -342,27 +371,67 @@ window.todoStatus=()=>{
 };
 $('non').onclick=()=>NATIVE.enable();
 $('ntest').onclick=()=>{if(!NATIVE.canNotify())return NATIVE.enable();NATIVE.test();let n=10;const f=()=>{$('nst').textContent=n?`Kommt in ${n} Sekunden, schließ ruhig die App`:'Gesendet';if(n-->0)setTimeout(f,1000)};f()};
-window.todoImport=list=>{
-  if(!Array.isArray(list))return;const have=new Set(s.items.map(x=>x.t.toLowerCase())),now=Date.now();let n=0;
-  for(const e of list.slice(0,500)){const t=typeof e?.t==='string'?e.t.replace(/\s+/g,' ').trim().slice(0,300):'';if(!t||have.has(t.toLowerCase()))continue;
-    have.add(t.toLowerCase());s.items.push({id:now+n++,t,p:e.p===true,r:typeof e.r==='number'&&e.r>now?e.r:null})}
-  change();place();toldMoved(n);
+// Teilen: Klartext zum Lesen und ein Link, der die Aufgaben mitbringt
+const b64=o=>btoa(Array.from(new TextEncoder().encode(JSON.stringify(o)),x=>String.fromCharCode(x)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const go=u=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.append(a);a.click();a.remove()};
+function wa(list){
+  const one=list.length===1,link='https://todo-list43.netlify.app/teilen#d='+b64(list.map(x=>({t:x.t,...(x.p&&{p:1}),...(x.r&&{r:x.r}),c:x.c})));
+  const lines=[...list.filter(x=>x.p),...list.filter(x=>!x.p)].map((x,i)=>(one?'':i+1+'. ')+x.t+(x.p?' (wichtig!)':'')+(x.r?', am '+dmy(x.r)+' um '+hm(new Date(x.r))+' Uhr':''));
+  const text=(one?'Kannst du das bitte übernehmen?':'Meine To-do-Liste vom '+dmy(Date.now())+':')+'\n\n'+lines.join('\n')+(link.length<6000?'\n\nHier antippen, um '+(one?'sie':'alle')+' in TodoPro zu übernehmen:\n'+link:'');
+  go('https://wa.me/?text='+encodeURIComponent(text));
+}
+$('wal').onclick=()=>{if(s.items.length)wa(s.items);else $('wal').querySelector('b').textContent='Die Liste ist noch leer'};
+$('jout').onclick=async()=>{
+  const name='TodoPro-'+dmy(Date.now()).replace(/\./g,'-')+'.json';
+  const data=JSON.stringify({app:'TodoPro',version:1,todos:s.items.map(x=>({text:x.t,wichtig:!!x.p,erstellt:new Date(x.c).toISOString(),erinnerung:x.r?new Date(x.r).toISOString():null}))},null,2);
+  if(NATIVE)return NATIVE.shareFile(name,data);
+  const f=new File([data],name,{type:'application/json'});
+  if(navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}
+  const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),9e3);
+  $('jt').textContent=LIVE?'Gespeichert unter Downloads':'Geht nur auf der echten Seite';
 };
+$('jin').onclick=()=>$('jf').click();
+$('jf').onchange=async()=>{const f=$('jf').files[0];$('jf').value='';if(f)$('je').textContent=f.size<2e6&&todoOffer(await f.text())?'Aufgaben aus einer Datei holen':'Darin sind keine TodoPro-Aufgaben'};
+// Empfangene Aufgaben zeigen und erst nach dem Antippen übernehmen
+let offer=[];
+window.todoOffer=raw=>{
+  let v;try{v=JSON.parse(/^\s*[\[{]/.test(raw)?raw:new TextDecoder().decode(Uint8Array.from(atob(raw.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0))))}catch{return false}
+  const a=Array.isArray(v)?v:v?.todos,ms=x=>typeof x==='number'?x:typeof x==='string'?Date.parse(x)||0:0;if(!Array.isArray(a))return false;
+  offer=a.slice(0,500).filter(e=>e&&typeof(e.t??e.text)==='string'&&(e.t??e.text).trim()).map(e=>{const r=ms(e.r??e.erinnerung),c=ms(e.c??e.erstellt);
+    return{t:(e.t??e.text).replace(/\s+/g,' ').trim().slice(0,300),p:!!(e.p??e.wichtig),r:r>Date.now()?r:null,c:c>1e12&&c<=Date.now()?c:Date.now()}});
+  if(!offer.length)return false;
+  $('inh').textContent=offer.length===1?'1 Aufgabe bekommen':offer.length+' Aufgaben bekommen';
+  $('inl').replaceChildren(...offer.map(x=>{const l=document.createElement('li');l.textContent=x.t+(x.r?', '+when(x.r):'');if(x.p)l.className='pri';return l}));
+  for(const d of document.querySelectorAll('dialog[open]'))d.close();
+  $('inc').showModal();return true;
+};
+$('inx').onclick=()=>shut($('inc'));
+$('ino').onclick=()=>{
+  const have=new Set(s.sample?[]:s.items.map(x=>x.t.toLowerCase())),now=Date.now();let n=0;if(s.sample)s.items=[];
+  for(const e of offer){const k=e.t.toLowerCase();if(have.has(k))continue;have.add(k);s.items.push({id:now+n++,...e})}
+  offer=[];shut($('inc'));change();place();n?toldMoved(n):toldMoved(0);
+};
+const fromLink=()=>{const m=location.hash.match(/^#d=([\w-]+)$/);if(!m)return;history.replaceState(null,'',location.pathname.replace(/teilen\/?$/,''));todoOffer(m[1])};
+addEventListener('hashchange',fromLink);
 window.todoBack=()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d)shut(d);return !!d};
-const toldMoved=n=>{$('moved').textContent=n===1?'1 Aufgabe übernommen':n+' Aufgaben übernommen';$('moved').hidden=false;setTimeout(()=>$('moved').hidden=true,6000)};
+const toldMoved=n=>{$('moved').textContent=!n?'Die Aufgaben hast du schon alle':n===1?'1 Aufgabe übernommen':n+' Aufgaben übernommen';$('moved').hidden=false;setTimeout(()=>$('moved').hidden=true,6000)};
 $('tst').hidden=LIVE;if(NATIVE){$('appsec').hidden=true;$('nsec').hidden=false}
 $('open').onclick=()=>{$('send').hidden=!CANSEND||!s.items.length;$('set').showModal()};
 $('close').onclick=()=>shut($('set'));
 $('set').addEventListener('click',e=>{const g=e.target.closest('.seg');if(g&&'v'in e.target.dataset){s[g.dataset.k]=e.target.dataset.v;save();paint()}});
 $('hb').onclick=()=>$('book').showModal();$('bx').onclick=()=>shut($('book'));
-$('send').onclick=()=>{const b=new TextEncoder().encode(JSON.stringify(s.items.map(({t,p,r})=>({t,p:!!p,r:r||null}))));
+$('send').onclick=()=>{const b=new TextEncoder().encode(JSON.stringify(s.items.map(({t,p,r,c})=>({t,p:!!p,r:r||null,c}))));
   location.href='todopro://import?d='+btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+// Älteren Einträgen das Erstell-Datum nachtragen
+{let v=[];try{v=JSON.parse(localStorage.getItem('todopro_v11_tasks'))||[]}catch{}
+for(const x of s.items)if(!x.c){const o=v.find(o=>typeof o?.txt==='string'&&o.txt.replace(/^\s*!+\s*/,'').trim()===x.t);x.c=o?born(o):x.id>1e12?x.id:Date.now()}}
 if(!s.imported)try{
   const a=oldTasks();
   if(a.length){const now=Date.now();s.items=[...(s.sample?[]:s.items),...a.map((x,i)=>({id:now+i,...x}))];s.sample=false;s.imported=true;save();moved=a.length}
 }catch{}
 paint();place(true);
-if(moved)toldMoved(moved);todoEvents();todoStatus();
+if(moved)toldMoved(moved);todoEvents();todoStatus();fromLink();
+if(/iPhone|iPad/.test(navigator.userAgent)||/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1){$('ios').hidden=!!navigator.standalone;$('appsec').hidden=true}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({draft:$('new').value}));
 const start=d=>{if(d?.draft)$('new').value=d.draft};

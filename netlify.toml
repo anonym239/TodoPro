@@ -1,2 +1,8 @@
 [build]
   publish = "web"
+
+# Links aus WhatsApp: gleiche Seite, wird mit installierter App direkt dort geöffnet
+[[redirects]]
+  from = "/teilen"
+  to = "/index.html"
+  status = 200
