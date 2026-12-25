@@ -17,6 +17,10 @@
 @font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
 :root{color-scheme:light dark;font-size:18px;--bg:light-dark(#fff,#10131f);--ink:light-dark(#12162b,#f1f3ff);--soft:light-dark(#555b73,#a9b0cb);--line:light-dark(#e3e5ee,#282d42);--top:light-dark(#1f3fd6,#1a34b0);--link:light-dark(#1f3fd6,#9db0ff);--red:light-dark(#b3261e,#ff9d94);--sun:#ffd23f;--ease:cubic-bezier(.22,1,.36,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* Ältere Handys, deren Browser light-dark() noch nicht kennt */
+@supports not (color:light-dark(#fff,#000)){
+:root{--bg:#fff;--ink:#12162b;--soft:#555b73;--line:#e3e5ee;--top:#1f3fd6;--link:#1f3fd6;--red:#b3261e}
+.be,.when,.pre button,.ba button,#book li>span{background:#e9edff!important}.rm,#noff{background:#fdeceb!important}#ban{background:#fff!important}#book li>.red{background:#d92d20!important}}
 :root[data-size=l]{font-size:21px}:root[data-size=xl]{font-size:25px}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -408,16 +412,17 @@ const sha=async x=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextE
 const idOf=async k=>Array.from((await sha('id'+k)).slice(0,16),x=>x.toString(16).padStart(2,'0')).join('');
 const keyOf=async k=>crypto.subtle.importKey('raw',await sha('key'+k),'AES-GCM',false,['encrypt','decrypt']);
 function secret(){const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';let o='';while(o.length<16)for(const b of crypto.getRandomValues(new Uint8Array(24)))if(b<248&&o.length<16)o+=A[b%62];return o}
+const limit=ms=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
 async function upload(list){
   const k=secret(),iv=crypto.getRandomValues(new Uint8Array(12)),data=new TextEncoder().encode(JSON.stringify(list));
   const c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyOf(k),data)),all=new Uint8Array(12+c.length);all.set(iv);all.set(c,12);
-  const q=await fetch(API,{method:'POST',body:await idOf(k)+'.'+b64b(all),signal:AbortSignal.timeout(9000)});
+  const q=await fetch(API,{method:'POST',body:await idOf(k)+'.'+b64b(all),signal:limit(9000)});
   if(!q.ok)throw Error(q.status);return SITE+'/t#'+k;
 }
 async function openLink(k){
   tell('Liste wird geladen …',true);
   try{
-    const q=await fetch(API+'?id='+await idOf(k),{signal:AbortSignal.timeout(15000)});
+    const q=await fetch(API+'?id='+await idOf(k),{signal:limit(15000)});
     if(!q.ok)return tell(q.status===404?'Der Link ist abgelaufen':'Das hat nicht geklappt, versuch es gleich noch einmal');
     const a=unb(await q.text()),d=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},await keyOf(k),a.slice(12));
     $('moved').hidden=true;if(!todoOffer(new TextDecoder().decode(d),'wa'))tell('In dem Link sind keine Aufgaben');
