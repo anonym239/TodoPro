@@ -176,7 +176,7 @@ a.get{text-decoration:none}.get+.get{margin-top:8px}.green{background:#12833f;co
 <h4>Schriftgröße</h4><div class="seg" data-k="size"><button data-v=""><span class="a" style="font-size:20px" aria-hidden="true">A</span>Normal</button><button data-v="l"><span class="a" style="font-size:28px" aria-hidden="true">A</span>Groß</button><button data-v="xl"><span class="a" style="font-size:36px" aria-hidden="true">A</span>Sehr groß</button></div>
 <h4>Farben</h4><div class="seg" data-k="mode"><button data-v="light"><i class="li"></i>Hell</button><button data-v="dark"><i class="da"></i>Dunkel</button><button data-v=""><i class="au"></i>Wie Handy</button></div>
 <section id="fsec"><h4>Fühlen</h4>
-<button class="sw s2" id="fsw" role="switch"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4.500 9v6M2 10.500v3M19.500 9v6M22 10.500v3"/></svg><span>Vibration beim Tippen<small>Kleines Ticken beim Hinzufügen, kräftiger beim Löschen</small></span><i></i></button></section>
+<button class="sw s2" id="fsw" role="switch"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M9 4h6a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM4.500 9v6M2 10.500v3M19.500 9v6M22 10.500v3"/></svg><span>Vibration beim Tippen<small>Sanft beim Hinzufügen, kräftiger beim Löschen</small></span><i></i></button></section>
 <h4>Wetter-Hintergrund</h4>
 <button class="sw" id="wsw" role="switch"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.9A6 6 0 0 0 6.2 11 3.6 3.6 0 0 0 7 18z"/><path d="M17 3v1.500M21 7h-1.500M19.800 4.200l-1 1"/></svg><span>Wetter anzeigen<small>Himmel wie bei dir draußen, nachts mit echtem Mond</small></span><i></i></button>
 <div id="wbox"><form id="wf"><input id="wort" placeholder="Ort automatisch" aria-label="Ort fürs Wetter" autocomplete="off" enterkeyhint="done" maxlength="60"><button>Übernehmen</button></form>
@@ -331,12 +331,10 @@ function row(x){
 const glow=()=>{if(!calm.matches)for(const i of document.querySelectorAll('.glow i'))i.style.transform=`translate(${Math.random()*130-65|0}px,${Math.random()*70-35|0}px) scale(${(.9+Math.random()*.5).toFixed(2)})`};
 // Fühlbare Rückmeldung: immer im Wechsel [Pause, Dauer, Stärke 1 bis 255] je Stoß
 const FEEL={
-  tap:[[0,12,110]],                                   // Knöpfe: leises Ticken
   add:[[0,16,120],[42,26,215]],                       // Hinzufügen: weiches "ti-tak"
   del:[[0,55,255],[28,34,130]],                       // Löschen: satter Schlag
   prio:[[0,30,255],[55,30,255]],                      // Wichtig: zweimal klar
   bell:[[0,18,130],[65,18,170],[65,42,235]],          // Erinnerung gestellt: kleines Läuten
-  fly:[[0,14,70],[22,18,130],[22,28,220]],            // WhatsApp: wird schneller stärker
   no:[[0,38,190],[45,38,190]],                        // Eingabe leer
   bang:[[0,90,255],[25,45,200],[20,70,255],[25,40,180],[20,110,255],[30,45,170],[20,60,220]]
 };
@@ -479,12 +477,12 @@ function askTime(x){
   cur=x;$('rt').textContent=x.t;$('rtime').min=local(new Date());$('rtime').value=local(new Date(x.r||Date.now()+36e5));
   $('roff').hidden=!x.r;$('rpri').setAttribute('aria-checked',!!x.p);$('rem').showModal();
 }
-function setTime(ms){feel(ms?'bell':'tap');cur.r=ms;change();shut($('rem'));if(ms){const b=rows.get(cur.id).querySelector('.be');
+function setTime(ms){if(ms)feel('bell');cur.r=ms;change();shut($('rem'));if(ms){const b=rows.get(cur.id).querySelector('.be');
   anim(b.firstChild,[0,-22,18,-14,9,0].map(x=>({transform:`rotate(${x}deg)`})),{duration:420,easing:'ease',delay:90});anim(b,[{transform:'scale(1)'},{transform:'scale(1.22)'},{transform:'none'}],{duration:300,easing:EASE,delay:90})}}
 $('pre').onclick=e=>{const n=e.target.dataset.n;if(!n)return;
   if(n==='m'){const d=new Date();d.setDate(d.getDate()+1);d.setHours(9,0,0,0);setTime(+d)}else setTime(Date.now()+n*6e4)};
 $('own').onsubmit=e=>{e.preventDefault();const v=+new Date($('rtime').value);if(v>Date.now())setTime(v);else anim($('rtime'),[0,-7,7,-4,4,0].map(x=>({transform:`translateX(${x}px)`})),{duration:240})};
-$('rpri').onclick=()=>{cur.p=!cur.p;feel(cur.p?'prio':'tap');$('rpri').setAttribute('aria-checked',cur.p);change();place()};
+$('rpri').onclick=()=>{cur.p=!cur.p;if(cur.p)feel('prio');$('rpri').setAttribute('aria-checked',cur.p);change();place()};
 $('roff').onclick=()=>setTime(null);
 $('rx').onclick=()=>shut($('rem'));
 function tick(){
@@ -552,7 +550,7 @@ const go=u=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.re
 let busy=false;
 const fly=v=>anim(v,[{transform:'none'},{transform:'translate(26px,-26px) scale(.7)',opacity:0,offset:.5},{transform:'translate(-20px,20px) scale(.7)',opacity:0,offset:.51},{transform:'none',opacity:1}],{duration:380,easing:'ease-in-out'});
 async function wa(list){
-  if(busy)return;feel('fly');busy=true;document.body.classList.add('busy');
+  if(busy)return;busy=true;document.body.classList.add('busy');
   const title='Meine To-do-Liste vom '+dmy(Date.now())+' ('+list.length+(list.length===1?' Aufgabe':' Aufgaben')+')';
   const all=[...list.filter(x=>x.p),...list.filter(x=>!x.p)];let text;
   try{text=title+'\n'+await upload(all.map(x=>({t:x.t,...(x.p&&{p:1}),...(x.r&&{r:x.r}),c:x.c})))}
@@ -614,7 +612,6 @@ $('set').addEventListener('click',e=>{const g=e.target.closest('.seg');if(!g||!(
   const x=e.clientX,y=e.clientY,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
   document.startViewTransition(go).ready.then(()=>root.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:380,easing:'ease-in-out',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
 });
-document.addEventListener('click',e=>{if(e.target.closest('#open,#close,#rx,#bx,#hb,#cancel,#inx,.seg button,#wsw,#kp,#fsw,.be,.when,#jin,#jout,#ntest,#apk,#send,#bok,#blate'))feel('tap')});
 document.addEventListener('pointerdown',e=>{
   const b=e.target.closest('button,a.get');if(!b||b.disabled||calm.matches)return;
   const q=b.getBoundingClientRect(),d=2*Math.hypot(Math.max(e.clientX-q.left,q.right-e.clientX),Math.max(e.clientY-q.top,q.bottom-e.clientY)),i=document.createElement('i');
