@@ -13,10 +13,14 @@ public class Keep extends Service {
     // Zweites Netz: feuert, falls das Handy den Wecker verschluckt
     private final Runnable check = () -> { Reminders.fireDue(getApplicationContext()); plan(); };
 
+    private static Keep live;
+    @Override public void onCreate() { super.onCreate(); live = this; }
+
     static void update(Context c) {
         try {
             Intent i = new Intent(c, Keep.class);
-            if (Reminders.keepOn(c) && Reminders.next(c) != null) c.startForegroundService(i); else c.stopService(i);
+            if (Reminders.keepOn(c) && Reminders.next(c) != null) c.startForegroundService(i);
+            else if (live != null) live.stopSelf();
         } catch (RuntimeException ignored) { /* aus dem Hintergrund nicht immer erlaubt, der Wecker steht trotzdem */ }
     }
 
@@ -41,6 +45,6 @@ public class Keep extends Service {
         if (n != null) clock.postDelayed(check, Math.max(1500, Math.min(n.optLong("r") - System.currentTimeMillis() + 1500, 60_000)));
     }
 
-    @Override public void onDestroy() { clock.removeCallbacks(check); super.onDestroy(); }
+    @Override public void onDestroy() { live = null; clock.removeCallbacks(check); super.onDestroy(); }
     @Override public IBinder onBind(Intent i) { return null; }
 }

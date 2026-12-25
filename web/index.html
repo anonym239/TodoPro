@@ -496,12 +496,13 @@ window.todoStatus=()=>{
     +row(q.battery,q.battery?'Akku-Bremse ist aus':'Akku-Bremse kann Nachrichten verhindern',q.battery?'':'battery','Ausschalten')+(strict?row(false,'Autostart für TodoPro erlauben','autostart','Öffnen'):'')
     +(q.next?row(true,'Nächste Erinnerung: '+w(q.next)):'')+(q.lastAt?row(q.lastAt-q.lastDue<30000,'Zuletzt geplant '+w(q.lastDue)+', gekommen '+w(q.lastAt)):'');
   $('kp').setAttribute('aria-checked',!!q.keep);
-  $('noff').hidden=ok||!s.items.some(x=>x.r);$('nst').textContent=ok?'Kommt nach 10 Sekunden':'Zuerst einschalten';
+  $('noff').hidden=ok||!s.items.some(x=>x.r);if(!testing)$('nst').textContent=ok?'Kommt nach 10 Sekunden':'Zuerst einschalten';
 };
 $('non').onclick=()=>NATIVE.enable();
 $('chk').onclick=e=>{const f=e.target.dataset.fix;if(f==='notify')NATIVE.enable();else if(f)NATIVE.fix(f)};
 $('kp').onclick=()=>{NATIVE.keep($('kp').getAttribute('aria-checked')!=='true');todoStatus()};
-$('ntest').onclick=()=>{if(!NATIVE.canNotify())return NATIVE.enable();NATIVE.test();let n=10;const f=()=>{$('nst').textContent=n?`Kommt in ${n} Sekunden, schließ ruhig die App`:'Gesendet';if(n-->0)setTimeout(f,1000)};f()};
+let testing=false;
+$('ntest').onclick=()=>{if(!NATIVE.canNotify())return NATIVE.enable();if(testing)return;testing=true;NATIVE.test();let n=10;const f=()=>{$('nst').textContent=n?`Kommt in ${n} Sekunden, schließ ruhig die App`:'Gesendet';if(n-->0)setTimeout(f,1000);else{testing=false;setTimeout(()=>todoStatus(),4000)}};f()};
 // Teilen: Klartext zum Lesen und ein Link, der die Aufgaben mitbringt
 const b64=o=>b64b(new TextEncoder().encode(JSON.stringify(o)));
 const b64b=a=>btoa(Array.from(a,x=>String.fromCharCode(x)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');

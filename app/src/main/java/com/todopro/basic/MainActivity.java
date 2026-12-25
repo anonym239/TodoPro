@@ -70,7 +70,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); readImport(i); }
 
-    @Override protected void onResume() { super.onResume(); Reminders.fireDue(getApplicationContext()); Keep.update(getApplicationContext()); js("window.todoEvents&&(todoEvents(),todoStatus())"); }
+    @Override protected void onResume() { super.onResume(); Reminders.cleanTest(getApplicationContext()); Reminders.fireDue(getApplicationContext()); Keep.update(getApplicationContext()); js("window.todoEvents&&(todoEvents(),todoStatus())"); }
 
     /** Kommt keine Frage mehr, weil sie abgelehnt wurde, führt der Knopf direkt in die Handy-Einstellungen. */
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
