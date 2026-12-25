@@ -89,6 +89,8 @@ li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);b
 @keyframes grow{from{transform:scale(0)}}
 @keyframes rays{from{transform:scale(.4) rotate(-50deg);opacity:0}}
 @keyframes tick{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+#chk{margin-top:8px}#chk p{display:flex;align-items:center;gap:10px;margin:0;padding:8px 2px;min-height:44px;font-size:.95rem}#chk p span{flex:1}#chk svg{color:#12833f}#chk .bad svg{color:#d92d20}#chk button{min-height:44px;padding:0 14px;border-radius:12px;background:var(--sun);color:#12162b;font-weight:700}
+#kp{margin-top:8px}#kp span{flex:1}#kp small{display:block;font-size:.85rem;font-weight:400;color:var(--soft)}#kp>svg{color:inherit}#kp i{margin-left:0}#kp[aria-checked=true] i{background:var(--top)}
 #noff{margin:16px 0 4px;padding:16px 18px;border-radius:16px;background:light-dark(#fdeceb,#3a1f22)}#noff b{display:block}#noff button{display:block;width:100%;margin-top:12px;border-radius:12px;background:#d92d20;color:#fff;font-weight:700}
 #moved{margin:16px 0 4px;padding:14px 18px;border-radius:16px;background:var(--sun);color:#12162b;font-weight:700}
 #note{font-size:.85rem;color:var(--soft);margin:16px 0 0}
@@ -174,7 +176,9 @@ a.get{text-decoration:none}.get+.get{margin-top:8px}.green{background:#12833f;co
 <a class="get" id="apk" href="https://github.com/anonym239/TodoPro/releases/latest/download/TodoPro.apk"><svg width="56" height="56"><use href="#icon"/></svg><span><b>.apk herunterladen</b>Für Android</span></a>
 <button class="get blue" id="send" hidden><svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 12h12M11 7l5 5-5 5M20 4v16"/></svg><span><b>In die App übertragen</b>Erst die App installieren</span></button></section>
 <section id="nsec" hidden><h4>Benachrichtigungen</h4>
-<button class="get line" id="ntest"><svg width="28" height="28"><use href="#bell"/></svg><span><b>Nachricht testen</b><span id="nst"></span></span></button></section>
+<button class="get line" id="ntest"><svg width="28" height="28"><use href="#bell"/></svg><span><b>Nachricht testen</b><span id="nst"></span></span></button>
+<div id="chk"></div>
+<button class="sw" id="kp" role="switch"><svg width="28" height="28"><use href="#bell"/></svg><span>Sicher erinnern<small>Zeigt leise die nächste Erinnerung an, damit das Handy die App nicht beendet</small></span><i></i></button></section>
 <h4>Hilfe</h4>
 <button class="get line" id="hb"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span><b>Handbuch</b>Alle Funktionen erklärt</span></button>
 </div></dialog>
@@ -188,7 +192,7 @@ a.get{text-decoration:none}.get+.get{margin-top:8px}.green{background:#12833f;co
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div><h4>Neue Aufgabe</h4><p>Oben den Text eintippen und auf <b>Hinzufügen</b> tippen.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></span><div><h4>Text ändern</h4><p>Direkt auf den Text tippen und losschreiben. Es wird automatisch gespeichert.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><use href="#bell"/></svg></span><div><h4>Erinnern</h4><p>Auf die Glocke tippen und eine Zeit wählen: 15 oder 30 Minuten, 1 Stunde, morgen 9:00 oder eine eigene Zeit. Die Uhrzeit steht dann unter der Aufgabe.</p></div></li>
-<li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2"/></svg></span><div><h4>Nachricht aufs Handy</h4><p>In der Android-App kommt die Nachricht auch, wenn die App zu ist. Auf der Webseite nur, solange sie offen ist. In der Nachricht gibt es <b>Erledigt</b> und <b>In 10 Min</b>. Kommt nichts an, tippe in den Einstellungen auf <b>Nachricht testen</b>.</p></div></li>
+<li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2"/></svg></span><div><h4>Nachricht aufs Handy</h4><p>In der Android-App kommt die Nachricht auch, wenn die App zu ist. Auf der Webseite nur, solange sie offen ist. In der Nachricht gibt es <b>Erledigt</b> und <b>In 10 Min</b>. Kommt nichts an, schau in den Einstellungen unter <b>Benachrichtigungen</b>: Dort steht, was noch fehlt.</p></div></li>
 <li><span class=red><svg width="26" height="26" viewBox="0 0 24 24"><use href="#siren"/></svg></span><div><h4>Wichtig an und aus</h4><p>Auf die Glocke tippen und unten <b>Wichtig</b> umschalten.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><div><h4>Fertig oder löschen</h4><p>Auf den roten Papierkorb tippen. Die Aufgabe ist dann endgültig weg.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 20l5-12 7 7zM15 4v2M20 9h-2M19 4l-2 2"/></svg></span><div><h4>Konfetti</h4><p>Für jede fertige Aufgabe ein bisschen, und ganz viel, wenn alles geschafft ist.</p></div></li>
@@ -380,9 +384,19 @@ window.todoEvents=()=>{
 // Zeigt, ob das Handy Nachrichten erlaubt
 window.todoStatus=()=>{
   if(!NATIVE)return;const ok=NATIVE.canNotify();
+  let q={};try{q=JSON.parse(NATIVE.status())}catch{}
+  const w=x=>new Date(x).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const row=(good,text,fix,label)=>`<p class="${good?'':'bad'}"><svg width="24" height="24" viewBox="0 0 24 24"><path d="${good?'M5 13l4 4L19 7':'M12 7v6M12 17h.01'}"/></svg><span>${text}</span>${fix?`<button data-fix="${fix}">${label}</button>`:''}</p>`;
+  const strict=/xiaomi|redmi|poco|huawei|honor|oppo|realme|oneplus|vivo/i.test(q.maker||'');
+  $('chk').innerHTML=row(ok,ok?'Nachrichten sind erlaubt':'Nachrichten sind aus',ok?'':'notify','Einschalten')+row(q.exact,q.exact?'Pünktlicher Wecker ist erlaubt':'Pünktlicher Wecker ist gesperrt',q.exact?'':'details','Öffnen')
+    +row(q.battery,q.battery?'Akku-Bremse ist aus':'Akku-Bremse kann Nachrichten verhindern',q.battery?'':'battery','Ausschalten')+(strict?row(false,'Autostart für TodoPro erlauben','autostart','Öffnen'):'')
+    +(q.next?row(true,'Nächste Erinnerung: '+w(q.next)):'')+(q.lastAt?row(q.lastAt-q.lastDue<30000,'Zuletzt geplant '+w(q.lastDue)+', gekommen '+w(q.lastAt)):'');
+  $('kp').setAttribute('aria-checked',!!q.keep);
   $('noff').hidden=ok||!s.items.some(x=>x.r);$('nst').textContent=ok?'Kommt nach 10 Sekunden':'Zuerst einschalten';
 };
 $('non').onclick=()=>NATIVE.enable();
+$('chk').onclick=e=>{const f=e.target.dataset.fix;if(f==='notify')NATIVE.enable();else if(f)NATIVE.fix(f)};
+$('kp').onclick=()=>{NATIVE.keep($('kp').getAttribute('aria-checked')!=='true');todoStatus()};
 $('ntest').onclick=()=>{if(!NATIVE.canNotify())return NATIVE.enable();NATIVE.test();let n=10;const f=()=>{$('nst').textContent=n?`Kommt in ${n} Sekunden, schließ ruhig die App`:'Gesendet';if(n-->0)setTimeout(f,1000)};f()};
 // Teilen: Klartext zum Lesen und ein Link, der die Aufgaben mitbringt
 const b64=o=>b64b(new TextEncoder().encode(JSON.stringify(o)));
@@ -460,7 +474,7 @@ window.todoBack=()=>{const d=[...document.querySelectorAll('dialog[open]')].pop(
 let tellT;const tell=(x,stay)=>{clearTimeout(tellT);$('moved').textContent=x;$('moved').hidden=false;if(!stay)tellT=setTimeout(()=>$('moved').hidden=true,6000)};
 const toldMoved=n=>tell(!n?'Die Aufgaben hast du schon alle':n===1?'1 Aufgabe übernommen':n+' Aufgaben übernommen');
 $('tst').hidden=LIVE;if(NATIVE){$('appsec').hidden=true;$('nsec').hidden=false}
-$('open').onclick=()=>{$('send').hidden=!CANSEND||!s.items.length;$('set').showModal()};
+$('open').onclick=()=>{$('send').hidden=!CANSEND||!s.items.length;window.todoStatus?.();$('set').showModal()};
 $('close').onclick=()=>shut($('set'));
 $('set').addEventListener('click',e=>{const g=e.target.closest('.seg');if(g&&'v'in e.target.dataset){s[g.dataset.k]=e.target.dataset.v;save();paint()}});
 $('hb').onclick=()=>$('book').showModal();$('bx').onclick=()=>shut($('book'));

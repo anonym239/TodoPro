@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' }
 android {
     namespace 'com.todopro.basic'
-    compileSdk 34
+    compileSdk 35
     defaultConfig {
         applicationId 'com.todopro.basic'
         minSdk 26

@@ -1,5 +1,5 @@
-- WhatsApp-Nachricht ist jetzt kurz: eine Zeile und ein kleiner Link, 30 Tage gültig
-- Die Liste wird auf dem Handy verschlüsselt, nur wer den Link hat, kann sie lesen
-- Neben „Importiert von WhatsApp“ gibt es einen roten Knopf, der die Überschrift entfernt
+- Erinnerungen kommen zuverlässiger, auch wenn das Handy Apps im Hintergrund beendet
+- Neu in den Einstellungen: Prüfung, was auf deinem Handy noch fehlt, mit Knopf zum Beheben
+- Eigener Glockenton und passende Vibration, bei wichtigen Aufgaben zweimal
 
 **Aktualisieren:** `TodoPro.apk` unten antippen und über die alte App installieren. Deine Aufgaben bleiben.

@@ -69,13 +69,40 @@ public class MainActivity extends Activity {
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); readImport(i); }
 
-    @Override protected void onResume() { super.onResume(); js("window.todoEvents&&(todoEvents(),todoStatus())"); }
+    @Override protected void onResume() { super.onResume(); Reminders.fireDue(getApplicationContext()); Keep.update(getApplicationContext()); js("window.todoEvents&&(todoEvents(),todoStatus())"); }
 
     /** Kommt keine Frage mehr, weil sie abgelehnt wurde, führt der Knopf direkt in die Handy-Einstellungen. */
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         super.onRequestPermissionsResult(code, p, r);
-        if (code == 2 && !Reminders.allowed(this)) openSettings();
+        if (Reminders.allowed(this)) askBattery(false);
+        else if (code == 2) openSettings();
         js("todoStatus()");
+    }
+
+    /** Android fragt selbst nach. Von allein nur ein einziges Mal, danach nur über den Knopf. */
+    @SuppressLint("BatteryLife")
+    private void askBattery(boolean button) {
+        android.content.SharedPreferences p = getSharedPreferences("app", MODE_PRIVATE);
+        if (getSystemService(android.os.PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()) || !button && p.getBoolean("battery", false)) return;
+        p.edit().putBoolean("battery", true).apply();
+        try { startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName()))); }
+        catch (Exception e) { openDetails(); }
+    }
+
+    private void openDetails() {
+        startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+    }
+
+    /** Manche Hersteller haben eine eigene Autostart-Liste. */
+    private void openAutostart() {
+        String[][] pages = {
+            {"com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"},
+            {"com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+            {"com.hihonor.systemmanager", "com.hihonor.systemmanager.startupmgr.ui.StartupNormalAppListActivity"},
+            {"com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity"},
+            {"com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"}};
+        for (String[] p : pages) try { startActivity(new Intent().setClassName(p[0], p[1])); return; } catch (Exception ignored) { }
+        openDetails();
     }
 
     private void openSettings() {
@@ -144,7 +171,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void sync(String json) {
             Reminders.sync(getApplicationContext(), json);
             if (json.length() > 2) runOnUiThread(() -> {
-                if (asked || Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
+                if (Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) { askBattery(false); return; }
+                if (asked) return;
                 asked = true;
                 requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
             });
@@ -158,6 +186,11 @@ public class MainActivity extends Activity {
             } catch (IOException ignored) { }
         }
         @JavascriptInterface public boolean canNotify() { return Reminders.allowed(getApplicationContext()); }
+        @JavascriptInterface public String status() { return Reminders.status(getApplicationContext()); }
+        @JavascriptInterface public void keep(boolean on) { Reminders.setKeep(getApplicationContext(), on); }
+        @JavascriptInterface public void fix(String what) {
+            runOnUiThread(() -> { if ("battery".equals(what)) askBattery(true); else if ("autostart".equals(what)) openAutostart(); else openDetails(); });
+        }
         @JavascriptInterface public void test() { Reminders.test(getApplicationContext()); }
         @JavascriptInterface public void enable() {
             runOnUiThread(() -> {
