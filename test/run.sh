@@ -26,4 +26,5 @@ adb shell dumpsys notification --noredact | grep -E "android.title|when=|creatio
 adb shell dumpsys vibrator_manager | grep -i todopro | tail -6
 adb shell dumpsys activity services $P | grep -c ServiceRecord
 adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; adb shell input tap 897 238; sleep 2; adb shell input swipe 500 2100 500 700 300; sleep 2; shot 6-pruefung
-echo '--- Log'; adb logcat -d | grep -E "FATAL|Uncaught" | tail
+echo '--- WebView'; adb shell dumpsys webviewupdate | grep -i 'current webview'; echo '--- Fenster'; ui | grep -oE 'text="[^"]+"' | head -15
+echo '--- Log'; adb logcat -d | grep -E "FATAL|Uncaught|SyntaxError|at com.todopro|Exception.*todopro" | tail -25
