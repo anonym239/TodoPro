@@ -201,6 +201,10 @@ public class MainActivity extends Activity {
             } catch (IOException ignored) { }
         }
         @JavascriptInterface public boolean canNotify() { return Reminders.allowed(getApplicationContext()); }
+        /** Statusleiste in der Farbe des Himmels */
+        @JavascriptInterface public void bar(String hex) {
+            runOnUiThread(() -> { try { getWindow().setStatusBarColor(android.graphics.Color.parseColor(hex)); } catch (IllegalArgumentException ignored) { } });
+        }
         @JavascriptInterface public String status() { return Reminders.status(getApplicationContext()); }
         @JavascriptInterface public void keep(boolean on) { Reminders.setKeep(getApplicationContext(), on); }
         @JavascriptInterface public void fix(String what) {
