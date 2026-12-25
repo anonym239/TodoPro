@@ -43,7 +43,7 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:
 <symbol id="mono" viewBox="16 10 76 84"><mask id="mk"><rect width="108" height="108" fill="#fff"/><path d="M41 50l10 10 17-19" stroke="#000" stroke-width="9" fill="none"/></mask><path d="M44 81a10 10 0 0 0 20 0z" fill="currentColor" stroke="none"/><circle cx="54" cy="19" r="5" fill="currentColor" stroke="none"/><path mask="url(#mk)" d="M54 20c-14 0-23 10-23 25v14l-8 11c-2 3 0 6 3 6h56c3 0 5-3 3-6l-8-11V45c0-15-9-25-23-25z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="bell" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 4h16l-2-4V9a6 6 0 0 0-6-6zM10 20h4"/></symbol>
 <symbol id="plane" viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></symbol>
-<symbol id="cloud" viewBox="0 0 300 120"><g fill="currentColor" stroke="none"><circle cx="70" cy="78" r="34"/><circle cx="122" cy="54" r="48"/><circle cx="182" cy="62" r="42"/><circle cx="232" cy="83" r="29"/><rect x="36" y="72" width="225" height="40" rx="20"/></g></symbol>
+<symbol id="cloud" viewBox="0 0 300 120"><g fill="currentColor" stroke="none"><circle cx="70" cy="78" r="34"/><circle cx="122" cy="54" r="48"/><circle cx="182" cy="62" r="42"/><circle cx="232" cy="83" r="29"/><rect x="70" y="72" width="162" height="40"/></g></symbol>
 <symbol id="siren" viewBox="0 0 24 24"><path d="M6 18v-5a6 6 0 0 1 12 0v5z" fill="currentColor"/><path d="M4 21h16M12 2v2M3 6l2 1M21 6l-2 1"/></symbol></svg>
 <style>
 header{background:var(--top);color:#fff;padding-block:14px 24px;transition:background .18s}
@@ -633,7 +633,7 @@ function sky(){
   // Wolken: oben zart, damit die Schrift lesbar bleibt
   const n=kind==='sun'?(day?2:0):kind==='part'?4:7,wind=Math.max(6,Math.min(60,w?.wind||12));
   $('cl').innerHTML=Array.from({length:n},(_,i)=>{const y=[3,46,72,26,88,14,60][i],z=.6+(i*37%60)/100,T=(150-wind*1.6)*(1+(i%3)*.35);
-    return `<svg width="${300*z|0}" height="${120*z|0}" style="top:${y}%;color:${day&&clear?'#fff':day?(kind==='snow'?'#eef3f9':'#c3cdd9'):'#4a5678'};opacity:${y<30?.16:day?.62:.4};animation-duration:${T|0}s;animation-delay:-${(T*(i*.31%1))|0}s"><use href="#cloud"/></svg>`}).join('');
+    return `<svg width="${300*z|0}" height="${120*z|0}" style="top:min(${y}%,calc(100% - ${120*z+12|0}px));overflow:visible;color:${day&&clear?'#fff':day?(kind==='snow'?'#eef3f9':'#c3cdd9'):'#4a5678'};opacity:${y<30?.16:day?.62:.4};animation-duration:${T|0}s;animation-delay:-${(T*(i*.31%1))|0}s"><use href="#cloud"/></svg>`}).join('');
   const m=kind==='snow'?75:kind==='rain'?(c<=57?45:c===65||c===82?130:85):kind==='storm'?130:0;
   drops=Array.from({length:m},()=>({x:Math.random()*innerWidth*1.2,y:Math.random()*innerHeight,z:.5+Math.random()*.8,p:Math.random()*7}));spl=[];
   if(!wetOn&&m){wetOn=1;requestAnimationFrame(wet)}
