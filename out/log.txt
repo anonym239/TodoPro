@@ -1,0 +1,25 @@
+Performing Streamed Install
+Success
+failed to clear the 'main' log
+tap Allow -> 
+tap Allow -> 
+geplant 1798234766 und 1798234796
+  * ServiceRecord{2e570f1 u0 com.todopro.basic/org.chromium.content.app.SandboxedProcessService0}
+          android.title=String (USB debugging connected)
+      mSound= content://settings/system/notification_sound
+          android.title=String (USB charging this device)
+      mSound= content://settings/system/notification_sound
+Can't find service: vibrator_manager
+1
+--- WebView
+Current WebView Update Service state
+  Current WebView package (name, version): (com.android.chrome, 69.0.3497.100)
+--- Fenster
+text="TodoPro"
+text="Aufgaben"
+text="Einstellungen öffnen"
+text="Hinzufügen"
+text="Eigene Aufgaben"
+--- Log
+12-25 21:37:34.398  3652  3652 I chromium: [INFO:CONSOLE(232)] "Uncaught SyntaxError: Unexpected token ?", source: https://appassets.androidplatform.net/index.html (232)
+12-25 21:37:46.448  3652  3652 I chromium: [INFO:CONSOLE(1)] "Uncaught ReferenceError: todoOffer is not defined", source: https://appassets.androidplatform.net/index.html (1)
