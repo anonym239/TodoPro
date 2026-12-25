@@ -201,6 +201,17 @@ public class MainActivity extends Activity {
             } catch (IOException ignored) { }
         }
         @JavascriptInterface public boolean canNotify() { return Reminders.allowed(getApplicationContext()); }
+        /** Kurze fühlbare Rückmeldung: Pausen und Stöße im Wechsel, dazu die Stärken. */
+        @JavascriptInterface public void feel(String times, String power) {
+            try {
+                String[] a = times.split(","), b = power.split(",");
+                long[] t = new long[a.length];
+                int[] p = new int[a.length];
+                long sum = 0;
+                for (int k = 0; k < a.length; k++) { sum += t[k] = Math.max(0, Long.parseLong(a[k])); p[k] = Math.max(0, Math.min(255, Integer.parseInt(b[k]))); }
+                if (sum > 0 && sum < 2000) Reminders.feel(getApplicationContext(), t, p);
+            } catch (RuntimeException ignored) { }
+        }
         /** Statusleiste in der Farbe des Himmels */
         @JavascriptInterface public void bar(String hex) {
             runOnUiThread(() -> { try { getWindow().setStatusBarColor(android.graphics.Color.parseColor(hex)); } catch (IllegalArgumentException ignored) { } });

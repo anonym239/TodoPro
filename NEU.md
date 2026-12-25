@@ -1,4 +1,5 @@
-- Vibration jetzt mit voller Kraft und länger: genau einmal „bum bum BUUUUM“, gut 2 Sekunden, bei wichtigen Aufgaben knapp 3. Danach ist von selbst Ruhe
-- Sie hört sofort auf, wenn du die Nachricht wegwischst, antippst oder „Erledigt“ drückst
+- Fühlbare Rückmeldung beim Tippen: Hinzufügen, Löschen, Wichtig, Erinnern und WhatsApp fühlen sich jeweils anders an
+- Der Böller vibriert mit
+- In den Einstellungen unter „Fühlen“ ausschaltbar
 
 **Aktualisieren:** `TodoPro.apk` unten antippen und über die alte App installieren. Deine Aufgaben bleiben.

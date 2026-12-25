@@ -226,7 +226,20 @@ final class Reminders {
         if (nm.areNotificationsEnabled() && nm.getCurrentInterruptionFilter() <= NotificationManager.INTERRUPTION_FILTER_ALL) buzz(c, pri);
     }
 
-    private static Vibrator motor;
+    private static Vibrator motor, finger;
+
+    /** Rückmeldung beim Tippen, getrennt vom Erinnerungs-Vibrieren */
+    static void feel(Context c, long[] times, int[] power) {
+        if (finger == null) finger = Build.VERSION.SDK_INT >= 31 ? c.getSystemService(VibratorManager.class).getDefaultVibrator() : (Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
+        if (finger == null || !finger.hasVibrator()) return;
+        boolean fine = finger.hasAmplitudeControl();
+        // Einfache Motoren brauchen etwas länger, bis man sie spürt
+        if (!fine) for (int k = 1; k < times.length; k += 2) times[k] = Math.max(22, times[k]);
+        VibrationEffect e = fine ? VibrationEffect.createWaveform(times, power, -1) : VibrationEffect.createWaveform(times, -1);
+        if (Build.VERSION.SDK_INT >= 33) finger.vibrate(e, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_MEDIA));
+        else finger.vibrate(e, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_GAME).build());
+    }
+
 
     /** Genau einmal "bum bum BUUUUM" mit voller Kraft, gut 2 Sekunden, bei Wichtig knapp 3. Danach ist von selbst Ruhe. */
     private static void buzz(Context c, boolean pri) {
