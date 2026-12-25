@@ -1,6 +1,0 @@
-<!DOCTYPE html><html lang="de"><meta charset="utf-8"><meta name="robots" content="noindex"><title>Speicher-Prüfung</title><pre id="o"></pre><script>
-(async()=>{const o=document.getElementById('o'),w=x=>o.textContent+=x+'\n';
-for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);w('LS '+k+' = '+localStorage.getItem(k).slice(0,600))}
-for(const d of await indexedDB.databases()){w('DB '+d.name+' v'+d.version);await new Promise(r=>{const q=indexedDB.open(d.name);q.onsuccess=()=>{const b=q.result,n=[...b.objectStoreNames];if(!n.length){b.close();return r()}let c=n.length;for(const s of n){const g=b.transaction(s).objectStore(s).getAll();g.onsuccess=()=>{w('  '+s+' = '+JSON.stringify(g.result).slice(0,600));if(!--c){b.close();r()}}}};q.onerror=r})}
-w('SW '+(await navigator.serviceWorker.getRegistrations()).map(r=>r.scope+' '+(r.active&&r.active.scriptURL)));w('Caches '+await caches.keys());w('Cookie '+document.cookie);w('fertig')})()
-</script></html>

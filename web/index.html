@@ -181,15 +181,22 @@ try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.items))s
 // Einmalig: Aufgaben der alten Todo-Pro-Seite aus dem Speicher dieses Browsers holen
 function oldTasks(){
   const out=[],seen=new Set(s.sample?[]:s.items.map(x=>x.t.toLowerCase()));
-  const add=(v,o={})=>{if(typeof v!=='string')return;const p=/^\s*!/.test(v)||o.priority==='high'||o.prio===true||o.priority===true,rt=[o.reminderAt,o.reminder,o.remindAt].find(y=>typeof y==='number'&&y>Date.now());const t=v.replace(/\s+/g,' ').trim().replace(/^!+\s*/,'').slice(0,300),k=t.toLowerCase();if(t&&!seen.has(k)){seen.add(k);out.push({t,p,...(rt&&{r:rt})})}};
+  const add=(v,o={})=>{if(typeof v!=='string')return;const p=/^\s*!/.test(v)||o.high===true||o.priority==='high'||o.prio===true||o.priority===true,rt=[o.reminderAt,o.reminder,o.remindAt].find(y=>typeof y==='number'&&y>Date.now());const t=v.replace(/\s+/g,' ').trim().replace(/^!+\s*/,'').slice(0,300),k=t.toLowerCase();if(t&&!seen.has(k)){seen.add(k);out.push({t,p,...(rt&&{r:rt})})}};
   const read=(v,named)=>{
     if(!Array.isArray(v)){if(v&&typeof v==='object')for(const[k,w]of Object.entries(v))if(Array.isArray(w)&&!SKIP.test(k))read(w,named||NAME.test(k));return}
     for(const x of v){
       if(typeof x==='string'){if(named)add(x)}
-      else if(x&&typeof x==='object'&&!(x.done||x.completed||x.checked||x.erledigt||x.deleted))add([x.text,x.title,x.task,x.name,x.content,x.label,x.t].find(y=>typeof y==='string'&&y.trim()),x);
+      else if(x&&typeof x==='object'&&!(x.done||x.completed||x.checked||x.erledigt||x.deleted))add([x.txt,x.text,x.title,x.task,x.name,x.content,x.label,x.t].find(y=>typeof y==='string'&&y.trim()),x);
     }
   };
   const NAME=/todo|task|aufgabe|list|item/i,SKIP=/histor|archiv|done|complet|erledigt|delet|trash|setting|verlauf|whatsnew/i;
+  // Genau das Format der alten Seite: todopro_v11_tasks und todopro_v11_alarms
+  const v11=localStorage.getItem('todopro_v11_tasks');
+  if(v11){
+    let al={};try{al=JSON.parse(localStorage.getItem('todopro_v11_alarms'))||{}}catch{}
+    const ms=a=>{const v=a&&typeof a==='object'?a.time??a.ts??a.at??a.when??a.timestamp:a,n=typeof v==='string'&&!/^\d+$/.test(v)?Date.parse(v):+v;return n>0?n:undefined};
+    read(JSON.parse(v11).map(x=>({...x,reminderAt:ms(al[x.taskId])})),true);return out;
+  }
   for(let i=0;i<localStorage.length;i++){
     const k=localStorage.key(i);if(k===KEY||SKIP.test(k))continue;
     const raw=localStorage.getItem(k);let v;
