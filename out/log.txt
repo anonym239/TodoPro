@@ -1,0 +1,15 @@
+Performing Streamed Install
+Success
+tap Allow -> 540 1312
+tap Allow -> 894 1424
+Warning: Activity not started, its current task has been brought to the front
+--- Vibrationen
+      12-25 22:37:37.035 |   effect |             finished | duration:  6444ms | start: 22:37:37.038 | end: 22:37:43.479 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: ALARM | com.todopro.basic (uid=10216, deviceId=0) | reason: null | played: [Step=0ms(amplitude=0.00),Step=190ms(amplitude=1.00),Step=90ms(amplitude=0.00
+      12-25 22:38:17.011 |   effect |    cancelled_by_user | duration:  3885ms | start: 22:38:17.011 | end: 22:38:20.896 | scale:     NONE (adaptive=1.00) | flags:    0 | usage: ALARM | com.todopro.basic (uid=10216, deviceId=0) | reason: null | played: [Step=0ms(amplitude=0.00),Step=190ms(amplitude=1.00),Step=90ms(amplitude=0.00
+--- WebView
+Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 133.0.6943.137)
+--- Fenster
+--- Log
+12-25 22:35:36.817   591   987 V SplashScreenExceptionList: SplashScreen checking exception for package com.todopro.basic (target sdk:34) -> false
+12-25 22:37:22.895   591  1763 W BinderNative: Uncaught exception from death notification
