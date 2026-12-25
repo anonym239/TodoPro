@@ -1,0 +1,115 @@
+package com.todopro.basic;
+
+import android.app.*;
+import android.content.*;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
+import android.net.Uri;
+import android.os.Build;
+import java.util.*;
+import org.json.*;
+
+/** Speichert die Erinnerungen, stellt die Wecker und zeigt die Nachrichten. */
+final class Reminders {
+    private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("reminders", Context.MODE_PRIVATE); }
+    private static JSONObject store(Context c) { try { return new JSONObject(prefs(c).getString("store", "{}")); } catch (JSONException e) { return new JSONObject(); } }
+    private static JSONArray events(Context c) { try { return new JSONArray(prefs(c).getString("events", "[]")); } catch (JSONException e) { return new JSONArray(); } }
+    private static void put(Context c, String k, Object v) { prefs(c).edit().putString(k, v.toString()).commit(); }
+
+    static synchronized void sync(Context c, String json) {
+        try {
+            JSONArray list = new JSONArray(json);
+            JSONObject old = store(c), now = new JSONObject();
+            // Was die Liste noch nicht abgeholt hat, bleibt unverändert
+            Set<String> open = new HashSet<>();
+            JSONArray ev = events(c);
+            for (int i = 0; i < ev.length(); i++) open.add(ev.getJSONObject(i).getString("id"));
+            for (String id : open) if (old.has(id)) now.put(id, old.get(id));
+            for (int i = 0; i < list.length(); i++) {
+                JSONObject o = list.getJSONObject(i);
+                if (!open.contains(o.getString("id"))) now.put(o.getString("id"), o);
+            }
+            for (Iterator<String> k = old.keys(); k.hasNext(); ) { String id = k.next(); if (!now.has(id)) manager(c).cancel(intent(c, "fire", id, null)); }
+            put(c, "store", now);
+            scheduleAll(c);
+        } catch (JSONException ignored) { }
+    }
+
+    static synchronized String takeEvents(Context c) {
+        String e = events(c).toString();
+        put(c, "events", "[]");
+        return e;
+    }
+
+    static synchronized void scheduleAll(Context c) {
+        JSONObject s = store(c);
+        for (Iterator<String> k = s.keys(); k.hasNext(); ) schedule(c, s.optJSONObject(k.next()));
+    }
+
+    private static AlarmManager manager(Context c) { return c.getSystemService(AlarmManager.class); }
+
+    private static void schedule(Context c, JSONObject o) {
+        if (o == null) return;
+        PendingIntent p = intent(c, "fire", o.optString("id"), null);
+        if (Build.VERSION.SDK_INT < 31 || manager(c).canScheduleExactAlarms()) manager(c).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, o.optLong("r"), p);
+        else manager(c).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, o.optLong("r"), p);
+    }
+
+    private static PendingIntent intent(Context c, String action, String id, JSONObject o) {
+        Intent i = new Intent(c, Alarm.class).setAction(action).setData(Uri.fromParts("todo", id, null));
+        if (o != null) i.putExtra("o", o.toString());
+        return PendingIntent.getBroadcast(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    static synchronized void handle(Context c, Intent i) {
+        if (i.getData() == null) return;
+        String id = i.getData().getSchemeSpecificPart(), a = i.getAction();
+        try {
+            JSONObject s = store(c), e = new JSONObject().put("id", id);
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            if ("fire".equals(a)) {
+                JSONObject o = s.optJSONObject(id);
+                if (o == null) return;
+                s.remove(id);
+                e.put("a", "fired");
+                show(c, nm, o);
+            } else if ("later".equals(a)) {
+                JSONObject o = new JSONObject(i.getStringExtra("o")).put("r", System.currentTimeMillis() + 600_000);
+                s.put(id, o);
+                schedule(c, o);
+                e.put("a", "later").put("r", o.getLong("r"));
+                nm.cancel(id, 1);
+            } else {
+                s.remove(id);
+                e.put("a", "done");
+                nm.cancel(id, 1);
+            }
+            put(c, "store", s);
+            put(c, "events", events(c).put(e));
+        } catch (JSONException ignored) { }
+        MainActivity.refresh();
+    }
+
+    private static void show(Context c, NotificationManager nm, JSONObject o) {
+        boolean pri = o.optBoolean("p");
+        String id = o.optString("id"), ch = pri ? "wichtig" : "normal";
+        NotificationChannel n = new NotificationChannel(ch, pri ? "Wichtige Erinnerungen" : "Erinnerungen", NotificationManager.IMPORTANCE_HIGH);
+        n.enableVibration(true);
+        n.setVibrationPattern(pri ? new long[]{0, 400, 150, 400, 150, 700} : new long[]{0, 200, 120, 200});
+        nm.createNotificationChannel(n);
+        Drawable d = c.getDrawable(R.mipmap.ic_launcher);
+        Bitmap b = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888);
+        d.setBounds(0, 0, 192, 192);
+        d.draw(new Canvas(b));
+        PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
+        nm.notify(id, 1, new Notification.Builder(c, ch)
+            .setSmallIcon(R.drawable.ic_stat).setLargeIcon(b).setColor(pri ? 0xffd92d20 : 0xff1f3fd6)
+            .setContentTitle(o.optString("t")).setContentText(o.optString("b"))
+            .setStyle(new Notification.BigTextStyle().bigText(o.optString("b")))
+            .setCategory(Notification.CATEGORY_REMINDER).setAutoCancel(true).setContentIntent(open)
+            .addAction(new Notification.Action.Builder(null, "Erledigt", intent(c, "done", id, o)).build())
+            .addAction(new Notification.Action.Builder(null, "In 10 Min", intent(c, "later", id, o)).build())
+            .build());
+    }
+}

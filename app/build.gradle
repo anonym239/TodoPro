@@ -1,0 +1,18 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.todopro.basic'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.todopro.basic'
+        minSdk 26
+        targetSdk 34
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer)
+        versionName rootProject.file('VERSION').text.trim()
+    }
+    // Öffentlicher Hobby-Schlüssel: sorgt nur dafür, dass Updates über die alte Version passen
+    signingConfigs { hobby { storeFile rootProject.file('hobby.keystore'); storePassword 'todopro'; keyAlias 'todopro'; keyPassword 'todopro' } }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.hobby } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // Dieselbe Oberfläche wie auf der Webseite
+    sourceSets { main { assets.srcDirs = [rootProject.file('web')] } }
+}

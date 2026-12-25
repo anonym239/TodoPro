@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TodoPro</title>
+<meta name="claude:search" content="Einfache To-do-Liste auf Deutsch, ein schlichter Aufgabenplaner mit großer Schrift und schnellen Animationen. Aufgaben eintragen, durch Antippen direkt ändern und mit dem Löschen-Knopf entfernen, dazu Konfetti. Glocke für Erinnerungen, Ausrufezeichen vor dem Text für wichtige Aufgaben, Handbuch in den Einstellungen. In den Einstellungen: Schriftgröße, Farben, APK-Download für Android. Kobaltblauer Kopf, weiße Liste, gelbe Knöpfe.">
+<meta name="theme-color" content="#1f3fd6">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Figtree;src:url(fonts/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{color-scheme:light dark;font-size:18px;--bg:light-dark(#fff,#10131f);--ink:light-dark(#12162b,#f1f3ff);--soft:light-dark(#555b73,#a9b0cb);--line:light-dark(#e3e5ee,#282d42);--top:light-dark(#1f3fd6,#1a34b0);--link:light-dark(#1f3fd6,#9db0ff);--red:light-dark(#b3261e,#ff9d94);--sun:#ffd23f;--ease:cubic-bezier(.22,1,.36,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-size=l]{font-size:21px}:root[data-size=xl]{font-size:25px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.4 Figtree,system-ui,sans-serif;overflow-x:clip;transition:background .18s,color .18s}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:48px;-webkit-tap-highlight-color:transparent;transition:transform .1s var(--ease),background .15s}
+button:active{transform:scale(.95)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.in{max-width:620px;margin:auto;padding-inline:20px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4b6bff"/><stop offset="1" stop-color="#1630b8"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe27a"/><stop offset="1" stop-color="#ffc21a"/></linearGradient></defs>
+<symbol id="icon" viewBox="0 0 108 108"><rect width="108" height="108" rx="26" fill="url(#g1)" stroke="none"/><path d="M0 82C30 60 74 62 108 30v52a26 26 0 0 1-26 26H26A26 26 0 0 1 0 82z" fill="#0f2596" opacity=".45" stroke="none"/><g transform="rotate(-8 54 54)"><path d="M44 80a10 10 0 0 0 20 0z" fill="#fff" stroke="none"/><circle cx="54" cy="19" r="5" fill="#fff" stroke="none"/><path d="M54 20c-14 0-23 10-23 25v14l-8 11c-2 3 0 6 3 6h56c3 0 5-3 3-6l-8-11V45c0-15-9-25-23-25z" fill="url(#g2)" stroke="none"/><path d="M41 50l10 10 17-19" stroke="#12236f" stroke-width="8" fill="none"/></g><circle cx="83" cy="27" r="9" fill="#ff5a4d" stroke="#fff" stroke-width="4"/></symbol>
+<symbol id="mono" viewBox="16 10 76 84"><mask id="mk"><rect width="108" height="108" fill="#fff"/><path d="M41 50l10 10 17-19" stroke="#000" stroke-width="9" fill="none"/></mask><path d="M44 81a10 10 0 0 0 20 0z" fill="currentColor" stroke="none"/><circle cx="54" cy="19" r="5" fill="currentColor" stroke="none"/><path mask="url(#mk)" d="M54 20c-14 0-23 10-23 25v14l-8 11c-2 3 0 6 3 6h56c3 0 5-3 3-6l-8-11V45c0-15-9-25-23-25z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6v4l-2 4h16l-2-4V9a6 6 0 0 0-6-6zM10 20h4"/></symbol>
+<symbol id="siren" viewBox="0 0 24 24"><path d="M6 18v-5a6 6 0 0 1 12 0v5z" fill="currentColor"/><path d="M4 21h16M12 2v2M3 6l2 1M21 6l-2 1"/></symbol></svg>
+<style>
+header{background:var(--top);color:#fff;padding-block:14px 24px;transition:background .18s}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.bar button{flex:none;display:grid;justify-items:center;gap:3px;padding:8px 10px;border-radius:14px;background:#ffffff24}
+.bar small{font-size:13px;line-height:1;font-weight:500}
+h1{font-size:min(2.1rem,40px);line-height:1.08;font-weight:800;margin:0;letter-spacing:-.02em}
+h1 span{display:inline-block}
+#date{display:flex;align-items:center;gap:8px;margin:-6px 0 16px;color:#dfe5ff;font-size:.95rem}
+#add{display:flex;flex-wrap:wrap;gap:6px;background:#fff;border-radius:18px;padding:6px}
+#new{flex:100 1 8rem;min-height:54px;border:0;background:none;color:#12162b;padding:0 14px;outline:0}
+#new::placeholder{color:#555b73}
+#add:focus-within{outline:3px solid var(--sun);outline-offset:2px}
+#add button{flex:1 0 auto;min-height:54px;padding:0 14px;border-radius:13px;background:var(--sun);color:#12162b;font-weight:700}
+</style>
+<header><div class="in">
+<div class="bar"><h1 aria-live="polite"><span id="count">Aufgaben</span></h1><button id="open" aria-label="Einstellungen öffnen"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg><small>Einstellungen</small></button></div>
+<p id="date"><svg width="20" height="22"><use href="#mono"/></svg><span id="dt"></span></p>
+<form id="add"><input id="new" placeholder="Was ist zu tun?" aria-label="Neue Aufgabe" autocomplete="off" enterkeyhint="done" maxlength="300"><button>Hinzufügen</button></form>
+</div></header>
+<style>
+main{padding-block:8px 120px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);background:var(--bg);position:relative;transition:background .18s}
+.mid{flex:1;padding:8px 0}.tx{margin-left:-10px;padding:12px 10px;min-height:52px;border-radius:12px;font-size:1.08rem;font-weight:500;overflow-wrap:anywhere;cursor:text;outline:0;transition:background .12s,box-shadow .12s}
+.tx:focus{background:light-dark(#fff6d1,#2b2a20);box-shadow:0 0 0 2.5px var(--sun)}
+.when{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px 0 8px;margin:0 0 4px;border-radius:10px;font-size:.85rem;font-weight:700;color:var(--link);background:light-dark(#e9edff,#1d2549)}
+.when svg{width:18px;height:18px}
+.sir{flex:none;align-self:stretch;width:44px;height:auto;padding:0 9px;margin:6px 14px 6px 0;border-radius:12px;background:#d92d20;color:#fff}
+.sir use{transform-origin:50% 90%;transform-box:fill-box;animation:ring 1.1s ease-in-out 3}
+li:not(.pri) .sir{display:none}
+@keyframes ring{0%,100%{transform:none}15%,55%{transform:rotate(-14deg)}35%,75%{transform:rotate(14deg)}}
+:root[data-size=xl] li{flex-wrap:wrap;justify-content:flex-end;padding-bottom:8px}:root[data-size=xl] .sir{min-height:52px}:root[data-size=xl] .mid{flex:1 1 60%}:root[data-size=xl] li::before{content:"";order:1;flex-basis:100%}:root[data-size=xl] .rm,:root[data-size=xl] .be{order:2}
+.be{flex:none;display:grid;justify-items:center;align-content:center;gap:4px;min-width:66px;min-height:56px;padding:6px 4px;border-radius:14px;color:var(--link);background:light-dark(#e9edff,#1d2549);margin-left:6px}
+.be small{font-size:13px;line-height:1;font-weight:700}.be.on svg{fill:currentColor;animation:ring .8s ease-in-out 1}
+.rm{flex:none;display:grid;justify-items:center;align-content:center;gap:4px;min-width:64px;min-height:56px;padding:6px;border-radius:14px;color:var(--red);background:light-dark(#fdeceb,#3a1f22);margin-left:2px}
+.rm small{font-size:13px;line-height:1;font-weight:700}
+#empty{padding:44px 0 20px;text-align:center;color:var(--soft)}
+#empty b{display:block;color:var(--ink);font-size:1.4rem;margin-top:14px}
+#empty svg{margin:auto;overflow:visible}
+#empty circle{fill:var(--sun);stroke:none;transform-origin:60px 60px;animation:grow .28s var(--ease) both}
+#empty .ray{stroke:var(--sun);stroke-width:6;transform-origin:60px 60px;animation:rays .35s .06s var(--ease) both}
+#empty .tick{stroke:#12162b;stroke-width:7;stroke-dasharray:60;animation:tick .2s .16s ease-out both}
+@keyframes grow{from{transform:scale(0)}}
+@keyframes rays{from{transform:scale(.4) rotate(-50deg);opacity:0}}
+@keyframes tick{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+#moved{margin:16px 0 4px;padding:14px 18px;border-radius:16px;background:var(--sun);color:#12162b;font-weight:700}
+#note{font-size:.85rem;color:var(--soft);margin:16px 0 0}
+</style>
+<main class="in">
+<p id="moved" role="status" hidden></p>
+<ul id="todo" aria-label="Offene Aufgaben"></ul>
+<div id="empty" hidden><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><path class="ray" d="M60 6v10M60 104v10M6 60h10M104 60h10M22 22l7 7M91 91l7 7M98 22l-7 7M29 91l-7 7"/><circle cx="60" cy="60" r="34"/><path class="tick" d="M45 61l11 11 20-22"/></svg><b>Keine Aufgaben mehr</b>Oben kannst du eine neue Aufgabe eintragen.</div>
+
+<p id="note" hidden>Beispielaufgaben zum Ausprobieren. Tippe auf den Text, um ihn zu ändern.</p>
+</main>
+
+<style>
+dialog{border:0;padding:0;width:100%;max-width:620px;max-height:92%;background:var(--bg);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+#set,#rem,#book{margin:auto auto 0;border-radius:26px 26px 0 0}
+dialog::backdrop{background:#080b1a99;animation:fade .15s both}
+#set[open],#rem[open],#book[open]{animation:up .24s var(--ease)}
+dialog.out{animation:down .14s ease-in both!important}
+dialog.out::backdrop{animation:fade .14s reverse both}
+@keyframes up{from{transform:translateY(100%)}}@keyframes down{to{transform:translateY(100%)}}
+@keyframes zoom{from{transform:translateY(24px) scale(.94);opacity:0}}
+@keyframes fade{from{opacity:0}}
+dialog>div{padding:20px 20px 30px}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}
+h3{font-size:1.45rem;font-weight:800;margin:0}
+.hd button{width:48px;display:grid;place-items:center;margin-right:-8px}
+h4{font-size:1rem;margin:20px 0 8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg button{display:grid;justify-items:center;align-content:end;gap:8px;min-height:96px;padding:12px 4px;border:2px solid var(--line);border-radius:16px;font-size:min(.9rem,18px);font-weight:500;line-height:1.15}
+.seg [aria-pressed=true]{border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link);color:var(--link);font-weight:700}
+.seg button *{pointer-events:none}.a{font-weight:800;line-height:1}
+.seg i{width:38px;height:38px;border-radius:50%;border:2px solid var(--soft)}
+.li{background:#fff}.da{background:#10131f}.au{background:linear-gradient(90deg,#fff 50%,#10131f 50%)}
+.get{width:100%;display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:16px;background:var(--sun);color:#12162b;text-align:start}.get b{display:block}
+a.get{text-decoration:none}.get+.get{margin-top:8px}.blue{background:var(--top);color:#fff}.line{background:none;color:inherit;border:2px solid var(--line)}
+</style>
+<style>
+#ban{position:fixed;z-index:9;inset:12px 12px auto;margin:auto;max-width:560px;padding:16px;border-radius:24px;background:light-dark(#fff,#20263c);color:var(--ink);box-shadow:0 12px 40px #0006;transition:transform .24s var(--ease),visibility .24s}
+#ban.off{transform:translateY(-140%);visibility:hidden}
+.bt{display:flex;gap:14px;align-items:flex-start}.bt p{margin:0}.bt small{font-size:14px;color:var(--soft)}
+#bh{font-weight:800;font-size:1.1rem;overflow-wrap:anywhere}
+#ban.pri{box-shadow:0 0 0 3px #d92d20,0 12px 40px #0006}#ban:not(.off) .bt>svg{animation:ring .7s ease-in-out 3}
+.ba{display:flex;gap:8px;margin-top:14px}.ba button{flex:1;border-radius:12px;font-weight:700;background:light-dark(#e9edff,#2d3558);color:var(--link)}.ba #bdone{background:var(--sun);color:#12162b}
+#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+#rt{margin:0;color:var(--soft);overflow-wrap:anywhere}
+.pre{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.pre button{min-height:62px;border-radius:16px;font-weight:700;background:light-dark(#e9edff,#1d2549);color:var(--link)}
+.own{display:flex;flex-wrap:wrap;gap:8px}.own input{flex:1 1 100%;min-height:56px;padding:0 14px;border:2px solid var(--soft);border-radius:16px;background:none}.own button{flex:1 0 auto;min-height:56px;padding:0 20px;border-radius:16px;background:var(--sun);color:#12162b;font-weight:700}
+.sw{width:100%;display:flex;align-items:center;gap:14px;text-align:start;margin-top:20px;padding:12px 16px;min-height:64px;border:2px solid var(--line);border-radius:16px;font-weight:700}.sw>svg{color:var(--red)}
+.sw i{margin-left:auto;flex:none;width:54px;height:32px;border-radius:16px;background:var(--soft);position:relative;transition:background .15s}.sw i::after{content:"";position:absolute;inset:4px auto 4px 4px;width:24px;border-radius:50%;background:#fff;transition:transform .15s var(--ease)}
+.sw[aria-checked=true] i{background:#d92d20}.sw[aria-checked=true] i::after{transform:translateX(22px)}
+#roff{width:100%;margin-top:10px;font-weight:700;color:var(--red)}
+</style>
+<canvas id="cf" aria-hidden="true"></canvas>
+<div id="ban" class="off" role="alert"><div class="bt"><svg width="52" height="52"><use href="#icon"/></svg><div><small>TodoPro, jetzt</small><p id="bh"></p><p id="bb"></p></div></div><div class="ba"><button id="bdone">Erledigt</button><button id="blate">In 10 Min</button><button id="bok">Okay</button></div></div>
+<dialog id="rem" aria-labelledby="rh"><div>
+<div class="hd"><h3 id="rh">Wann erinnern?</h3><button id="rx" aria-label="Schließen"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<p id="rt"></p>
+<div class="pre" id="pre"><button data-n="15">In 15 Min</button><button data-n="30">In 30 Min</button><button data-n="60">In 1 Stunde</button><button data-n="m">Morgen 9:00</button><button data-n="1" id="tst" style="grid-column:1/-1;min-height:48px">In 1 Minute (zum Testen)</button></div>
+<h4>Eigene Zeit</h4>
+<form class="own" id="own"><input type="datetime-local" id="rtime" aria-label="Eigene Zeit"><button>Speichern</button></form>
+<button class="sw" id="rpri" role="switch"><svg width="30" height="30"><use href="#siren"/></svg>Wichtig<i></i></button>
+<button id="roff">Erinnerung löschen</button>
+</div></dialog>
+<dialog id="set" aria-labelledby="st"><div>
+<div class="hd"><h3 id="st">Einstellungen</h3><button id="close" aria-label="Schließen"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<h4>Schriftgröße</h4><div class="seg" data-k="size"><button data-v=""><span class="a" style="font-size:20px" aria-hidden="true">A</span>Normal</button><button data-v="l"><span class="a" style="font-size:28px" aria-hidden="true">A</span>Groß</button><button data-v="xl"><span class="a" style="font-size:36px" aria-hidden="true">A</span>Sehr groß</button></div>
+<h4>Farben</h4><div class="seg" data-k="mode"><button data-v="light"><i class="li"></i>Hell</button><button data-v="dark"><i class="da"></i>Dunkel</button><button data-v=""><i class="au"></i>Wie Handy</button></div>
+<section id="appsec"><h4>App fürs Handy</h4>
+<a class="get" id="apk" href="https://github.com/anonym239/TodoPro/releases/latest/download/TodoPro.apk"><svg width="56" height="56"><use href="#icon"/></svg><span><b>.apk herunterladen</b>Für Android</span></a>
+<button class="get blue" id="send" hidden><svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 12h12M11 7l5 5-5 5M20 4v16"/></svg><span><b>In die App übertragen</b>Erst die App installieren</span></button></section>
+<h4>Hilfe</h4>
+<button class="get line" id="hb"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span><b>Handbuch</b>Alle Funktionen erklärt</span></button>
+</div></dialog>
+<style>
+#book ul{margin-top:10px}#book li{align-items:flex-start;gap:14px;padding:16px 0;flex-wrap:nowrap!important}#book li::before{content:none!important}#book li:last-child{border:0}
+#book li>span{flex:none;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:light-dark(#e9edff,#1d2549);color:var(--link)}#book li>.red{background:#d92d20;color:#fff}
+#book h4{margin:0 0 2px;font-size:1.05rem}#book p{margin:0;color:var(--soft)}#book p b{color:var(--ink)}
+</style>
+<dialog id="book" aria-labelledby="bkh"><div><div class="hd"><h3 id="bkh">Handbuch</h3><button id="bx" aria-label="Schließen"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<ul><li><span class=red><svg width="26" height="26" viewBox="0 0 24 24"><use href="#siren"/></svg></span><div><h4>Wichtige Aufgabe</h4><p>Schreib ein <b>!</b> vor den Text, zum Beispiel <b>! Miete zahlen</b>. Die Aufgabe rutscht nach oben und wird links rot.</p></div></li>
+<li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div><h4>Neue Aufgabe</h4><p>Oben den Text eintippen und auf <b>Hinzufügen</b> tippen.</p></div></li>
+<li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></span><div><h4>Text ändern</h4><p>Direkt auf den Text tippen und losschreiben. Es wird automatisch gespeichert.</p></div></li>
+<li><span><svg width="26" height="26" viewBox="0 0 24 24"><use href="#bell"/></svg></span><div><h4>Erinnern</h4><p>Auf die Glocke tippen und eine Zeit wählen: 15 oder 30 Minuten, 1 Stunde, morgen 9:00 oder eine eigene Zeit. Die Uhrzeit steht dann unter der Aufgabe.</p></div></li>
+<li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2"/></svg></span><div><h4>Nachricht aufs Handy</h4><p>In der Android-App kommt die Nachricht auch, wenn die App zu ist. Auf der Webseite nur, solange sie offen ist. In der Nachricht gibt es <b>Erledigt</b> und <b>In 10 Min</b>.</p></div></li>
+<li><span class=red><svg width="26" height="26" viewBox="0 0 24 24"><use href="#siren"/></svg></span><div><h4>Wichtig an und aus</h4><p>Auf die Glocke tippen und unten <b>Wichtig</b> umschalten.</p></div></li>
+<li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><div><h4>Fertig oder löschen</h4><p>Auf <b>Löschen</b> tippen. Die Aufgabe ist dann endgültig weg.</p></div></li>
+<li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 20l5-12 7 7zM15 4v2M20 9h-2M19 4l-2 2"/></svg></span><div><h4>Konfetti</h4><p>Für jede fertige Aufgabe ein bisschen, und ganz viel, wenn alles geschafft ist.</p></div></li>
+<li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 19l5-13 5 13M5 14h6M15 19l3-8 3 8M16 16h4"/></svg></span><div><h4>Schrift und Farben</h4><p>In den Einstellungen: Schrift Normal, Groß oder Sehr groß, Farben Hell, Dunkel oder wie dein Handy.</p></div></li>
+<li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 12h12M11 7l5 5-5 5M20 4v16"/></svg></span><div><h4>Von der Webseite in die App</h4><p>App installieren, die Webseite auf dem Handy öffnen, dann <b>Einstellungen</b> und <b>In die App übertragen</b>.</p></div></li></ul></div></dialog>
+<script>
+{
+const NATIVE=window.TodoNative||null,LIVE=!!NATIVE||/netlify\.app$/.test(location.hostname);
+const CANSEND=LIVE&&!NATIVE&&/Android/.test(navigator.userAgent);
+const $=i=>document.getElementById(i),root=document.documentElement,KEY='todo-basic-v1';
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),EASE='cubic-bezier(.22,1,.36,1)';
+let s={mode:'',size:'',sample:!LIVE,items:LIVE?[]:['Beim Arzt anrufen','Milch und Brot kaufen','Wäsche aufhängen'].map((t,i)=>({id:i+1,t,p:!i,...(i===1&&{r:Date.now()+36e5})}))};
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.items))s={mode:'',size:'',...v,items:v.items.filter(x=>!x.d)}}catch{}
+// Einmalig: Aufgaben der alten Todo-Pro-Seite aus dem Speicher dieses Browsers holen
+function oldTasks(){
+  const out=[],seen=new Set(s.sample?[]:s.items.map(x=>x.t.toLowerCase()));
+  const add=(v,o={})=>{if(typeof v!=='string')return;const p=/^\s*!/.test(v)||o.priority==='high'||o.prio===true||o.priority===true,rt=[o.reminderAt,o.reminder,o.remindAt].find(y=>typeof y==='number'&&y>Date.now());const t=v.replace(/\s+/g,' ').trim().replace(/^!+\s*/,'').slice(0,300),k=t.toLowerCase();if(t&&!seen.has(k)){seen.add(k);out.push({t,p,...(rt&&{r:rt})})}};
+  const read=(v,named)=>{
+    if(!Array.isArray(v)){if(v&&typeof v==='object')for(const[k,w]of Object.entries(v))if(Array.isArray(w)&&!SKIP.test(k))read(w,named||NAME.test(k));return}
+    for(const x of v){
+      if(typeof x==='string'){if(named)add(x)}
+      else if(x&&typeof x==='object'&&!(x.done||x.completed||x.checked||x.erledigt||x.deleted))add([x.text,x.title,x.task,x.name,x.content,x.label,x.t].find(y=>typeof y==='string'&&y.trim()),x);
+    }
+  };
+  const NAME=/todo|task|aufgabe|list|item/i,SKIP=/histor|archiv|done|complet|erledigt|delet|trash|setting|verlauf|whatsnew/i;
+  for(let i=0;i<localStorage.length;i++){
+    const k=localStorage.key(i);if(k===KEY||SKIP.test(k))continue;
+    const raw=localStorage.getItem(k);let v;
+    try{v=JSON.parse(raw)}catch{
+      if(NAME.test(k)&&/<\w/.test(raw))for(const e of new DOMParser().parseFromString(raw,'text/html').querySelectorAll('[contenteditable],[aria-label="Aufgabe bearbeiten"]'))add(e.textContent);
+      continue}
+    read(v,NAME.test(k));
+  }
+  return out;
+}
+let moved=0;
+const body=x=>x.p?'Wichtig! Das darfst du heute nicht vergessen.':SAY[x.id%SAY.length];
+const SAY=['Jetzt passt es gut. Danach ist es aus dem Kopf.','Kleiner Stups: Das wolltest du noch machen.','Es ist so weit. Du schaffst das!'];
+const save=()=>{
+  try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}
+  if(NATIVE)NATIVE.sync(JSON.stringify(s.items.filter(x=>x.r).map(x=>({id:String(x.id),t:x.t,b:body(x),p:!!x.p,r:x.r}))));
+};
+const rows=new Map();
+const anim=(el,f,o)=>calm.matches?null:el.animate(f,{duration:200,easing:EASE,...o});
+
+const hm=d=>d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+function when(r){
+  const d=new Date(r),n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
+  return (d.toDateString()===n.toDateString()?'Heute ':d.toDateString()===m.toDateString()?'Morgen ':d.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'numeric'})+', ')+hm(d);
+}
+function row(x){
+  const li=document.createElement('li');li.dataset.id=x.id;
+  li.innerHTML='<svg class="sir" width="34" height="34" role="img" aria-label="Wichtig"><use href="#siren"/></svg><div class="mid"><div class="tx" role="textbox" aria-label="Aufgabe ändern" contenteditable="plaintext-only" enterkeyhint="done" spellcheck="false"></div><button class="when" hidden></button></div><button class="be"><svg width="24" height="24"><use href="#bell"/></svg><small>Erinnern</small></button><button class="rm"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg><small>Löschen</small></button>';
+  return li;
+}
+// Texte und Anzahl aktualisieren
+function paint(){
+  for(const x of s.items){
+    let li=rows.get(x.id);if(!li)rows.set(x.id,li=row(x));
+    const tx=li.querySelector('.tx');if(tx!==document.activeElement&&tx.textContent!==x.t)tx.textContent=x.t;
+    li.lastChild.setAttribute('aria-label',x.t+' löschen');
+    li.classList.toggle('pri',!!x.p);
+    const w=li.querySelector('.when'),b=li.querySelector('.be');w.hidden=!x.r;b.classList.toggle('on',!!x.r);
+    b.setAttribute('aria-label',x.t+': Erinnerung einstellen');
+    if(x.r){const h=when(x.r);if(w.dataset.h!==h){w.dataset.h=h;w.innerHTML='<svg><use href="#bell"/></svg>'+h}}
+  }
+  const o=s.items.length,c=o?o+(o>1?' Aufgaben':' Aufgabe'):'Alles frei';
+  if($('count').textContent!==c){$('count').textContent=c;anim($('count'),[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}])}
+  $('note').hidden=!s.sample;
+  root.style.colorScheme=s.mode;root.dataset.size=s.size;
+  for(const g of document.querySelectorAll('.seg'))for(const b of g.children)b.setAttribute('aria-pressed',b.dataset.v===s[g.dataset.k]);
+}
+// Zeilen einsortieren: jede gleitet von ihrer alten an ihre neue Position
+function place(first){
+  const was=new Map(),els=()=>[...document.querySelectorAll('#todo li')].filter(e=>e.offsetParent);
+  for(const e of els())was.set(e,e.getBoundingClientRect().top);
+  const ids=new Set(s.items.map(x=>x.id));
+  for(const[id,li]of rows)if(!ids.has(id)){li.remove();rows.delete(id)}
+  [...s.items.filter(x=>x.p),...s.items.filter(x=>!x.p)].forEach((x,i)=>{const li=rows.get(x.id),b=$('todo');if(b.children[i]!==li)b.insertBefore(li,b.children[i]||null)});
+  $('empty').hidden=!!s.items.length;
+  els().forEach((e,i)=>{
+    for(const a of e.getAnimations())a.cancel();
+    const y=was.get(e);
+    if(y===undefined)anim(e,[{opacity:0,transform:'translateY(-18px) scale(.97)'},{opacity:1,transform:'none'}],first?{delay:i*25,fill:'backwards',duration:240}:{});
+    else{const dy=y-e.getBoundingClientRect().top;if(Math.abs(dy)>1)anim(e,[{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:260})}
+  });
+}
+const change=()=>{s.sample=false;save();paint()};
+// Konfetti: klein pro Aufgabe, groß wenn alles fertig ist
+const COL=['#ffd23f','#1f3fd6','#ff5a4d','#2fc4ff','#ff7ac8','#fff'];let bits=[],run=0;
+function boom(x,y,n,pow,dir=-Math.PI/2,spread=Math.PI*2){
+  if(calm.matches)return;
+  for(let i=0;i<n;i++){const a=dir+(Math.random()-.5)*spread,v=pow*(.35+Math.random()*.65);
+    bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*7,h:4+Math.random()*6,a:Math.random()*6,va:(Math.random()-.5)*.4,c:COL[i%COL.length],o:i%4===0,l:1})}
+  if(!run){run=1;let last=0;const c=$('cf'),k=c.getContext('2d');
+    requestAnimationFrame(function f(now){
+      const q=Math.min(2.5,last?(now-last)/16.7:1);last=now;const r=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
+      if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}
+      k.setTransform(r,0,0,r,0,0);k.clearRect(0,0,W,H);
+      for(const b of bits){b.vx*=.985**q;b.vy=b.vy*.985**q+.32*q;b.x+=b.vx*q;b.y+=b.vy*q;b.a+=b.va*q;b.l-=.009*q;
+        k.save();k.globalAlpha=Math.max(0,Math.min(1,b.l*3));k.translate(b.x,b.y);k.rotate(b.a);k.scale(1,Math.cos(b.a*2)*.8+.2);k.fillStyle=b.c;
+        if(b.o){k.beginPath();k.arc(0,0,b.w/2,0,7);k.fill()}else k.fillRect(-b.w/2,-b.h/2,b.w,b.h);k.restore()}
+      bits=bits.filter(b=>b.l>0&&b.y<H+30);
+      if(bits.length)requestAnimationFrame(f);else{run=0;k.clearRect(0,0,W,H)}
+    })}
+}
+function party(){
+  const W=innerWidth,H=innerHeight;
+  boom(0,H*.75,90,26,-Math.PI/3,.9);boom(W,H*.75,90,26,-Math.PI*2/3,.9);
+  setTimeout(()=>boom(W/2,H*.35,110,15),220);setTimeout(()=>{boom(W*.2,H*.3,50,12);boom(W*.8,H*.3,50,12)},520);
+}
+async function remove(x){
+  const li=rows.get(x.id),b=li.lastChild.getBoundingClientRect();
+  s.items=s.items.filter(y=>y!==x);change();
+  if(s.items.length)boom(b.left+b.width/2,b.top+b.height/2,36,11);else party();
+  const a=anim(li,[{},{opacity:0,transform:'translateX(-60px)'}],{duration:130,easing:'ease-in',fill:'forwards'});
+  await a?.finished.catch(()=>{});place();
+}
+function shut(d){
+  if(!d.open||d.classList.contains('out'))return;
+  if(calm.matches)return d.close();
+  d.classList.add('out');setTimeout(()=>{d.classList.remove('out');d.close()},130);
+}
+for(const d of[$('set'),$('rem'),$('book')]){
+  d.addEventListener('cancel',e=>{e.preventDefault();shut(d)});
+  d.addEventListener('click',e=>{if(e.target===d)shut(d)});
+}
+$('dt').textContent=new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+$('add').onsubmit=e=>{e.preventDefault();const v=$('new').value.trim(),t=v.replace(/^!+\s*/,'');
+  if(!t){anim($('add'),[0,-7,7,-4,4,0].map(x=>({transform:`translateX(${x}px)`})),{duration:240,easing:'ease'});return $('new').focus()}
+  s.items.unshift({id:Date.now(),t,p:v[0]==='!'});$('new').value='';change();place()};
+const list=$('todo'),item=e=>s.items.find(x=>x.id==e.target.closest('li')?.dataset.id);
+list.onclick=e=>{const x=item(e);if(!x)return;if(e.target.closest('.rm'))remove(x);else if(e.target.closest('.be,.when'))askTime(x)};
+const text=e=>e.target.textContent.replace(/\s+/g,' ').trim();
+// Änderungen sofort speichern; ein leeres Feld behält den alten Text
+list.addEventListener('input',e=>{const x=item(e),t=text(e);if(x&&t){x.t=t;change()}});
+list.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape'){if(e.target.matches('.tx')){e.preventDefault();e.target.blur()}}});
+list.addEventListener('focusout',e=>{const x=item(e);if(!x||!e.target.matches('.tx'))return;
+  const m=x.t.match(/^!+\s*(.+)$/);if(m){x.t=m[1];x.p=true}e.target.textContent=x.t;if(m){change();place()}});
+// Erinnerungen
+let cur=null,ring=null;
+const local=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+function askTime(x){
+  cur=x;$('rt').textContent=x.t;$('rtime').min=local(new Date());$('rtime').value=local(new Date(x.r||Date.now()+36e5));
+  $('roff').hidden=!x.r;$('rpri').setAttribute('aria-checked',!!x.p);$('rem').showModal();
+}
+function setTime(ms){cur.r=ms;change();shut($('rem'))}
+$('pre').onclick=e=>{const n=e.target.dataset.n;if(!n)return;
+  if(n==='m'){const d=new Date();d.setDate(d.getDate()+1);d.setHours(9,0,0,0);setTime(+d)}else setTime(Date.now()+n*6e4)};
+$('own').onsubmit=e=>{e.preventDefault();const v=+new Date($('rtime').value);if(v>Date.now())setTime(v);else anim($('rtime'),[0,-7,7,-4,4,0].map(x=>({transform:`translateX(${x}px)`})),{duration:240})};
+$('rpri').onclick=()=>{cur.p=!cur.p;$('rpri').setAttribute('aria-checked',cur.p);change();place()};
+$('roff').onclick=()=>setTime(null);
+$('rx').onclick=()=>shut($('rem'));
+function tick(){
+  if(ring)return;const x=s.items.find(x=>x.r&&x.r<=Date.now());if(!x)return;
+  ring=x;$('bh').textContent=x.t;$('bb').textContent=body(x);
+  $('ban').classList.toggle('pri',!!x.p);$('ban').classList.remove('off');
+}
+const quiet=r=>{const x=ring;x.r=r;ring=null;$('ban').classList.add('off');change();return x};
+$('bok').onclick=()=>quiet(null);$('blate').onclick=()=>quiet(Date.now()+6e5);
+$('bdone').onclick=()=>{const x=quiet(null);if(s.items.includes(x))remove(x)};
+if(!NATIVE)setInterval(tick,1000);
+// Was in der Handy-Nachricht getippt wurde, in die Liste übernehmen
+window.todoEvents=()=>{
+  if(!NATIVE)return;let ev=[];try{ev=JSON.parse(NATIVE.takeEvents())}catch{}
+  if(!ev.length)return;let done=0;
+  for(const e of ev){const x=s.items.find(x=>String(x.id)===e.id);if(!x)continue;
+    if(e.a==='done'){s.items=s.items.filter(y=>y!==x);done++}else x.r=e.a==='later'?e.r:null}
+  change();place();if(done)s.items.length?boom(innerWidth/2,innerHeight/2,60,13):party();
+};
+window.todoImport=list=>{
+  if(!Array.isArray(list))return;const have=new Set(s.items.map(x=>x.t.toLowerCase())),now=Date.now();let n=0;
+  for(const e of list.slice(0,500)){const t=typeof e?.t==='string'?e.t.replace(/\s+/g,' ').trim().slice(0,300):'';if(!t||have.has(t.toLowerCase()))continue;
+    have.add(t.toLowerCase());s.items.push({id:now+n++,t,p:e.p===true,r:typeof e.r==='number'&&e.r>now?e.r:null})}
+  change();place();toldMoved(n);
+};
+window.todoBack=()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d)shut(d);return !!d};
+const toldMoved=n=>{$('moved').textContent=n===1?'1 Aufgabe übernommen':n+' Aufgaben übernommen';$('moved').hidden=false;setTimeout(()=>$('moved').hidden=true,6000)};
+$('tst').hidden=LIVE;if(NATIVE)$('appsec').hidden=true;
+$('open').onclick=()=>{$('send').hidden=!CANSEND||!s.items.length;$('set').showModal()};
+$('close').onclick=()=>shut($('set'));
+$('set').addEventListener('click',e=>{const g=e.target.closest('.seg');if(g&&'v'in e.target.dataset){s[g.dataset.k]=e.target.dataset.v;save();paint()}});
+$('hb').onclick=()=>$('book').showModal();$('bx').onclick=()=>shut($('book'));
+$('send').onclick=()=>{const b=new TextEncoder().encode(JSON.stringify(s.items.map(({t,p,r})=>({t,p:!!p,r:r||null}))));
+  location.href='todopro://import?d='+btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+if(!s.imported)try{
+  const a=oldTasks();
+  if(a.length){const now=Date.now();s.items=[...(s.sample?[]:s.items),...a.map((x,i)=>({id:now+i,...x}))];s.sample=false;s.imported=true;save();moved=a.length}
+}catch{}
+paint();place(true);
+if(moved)toldMoved(moved);todoEvents();
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({draft:$('new').value}));
+const start=d=>{if(d?.draft)$('new').value=d.draft};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
