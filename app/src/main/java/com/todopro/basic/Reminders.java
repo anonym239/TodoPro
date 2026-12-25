@@ -228,17 +228,14 @@ final class Reminders {
 
     private static Vibrator motor;
 
-    /** Erkennungsrhythmus "bum bum BUUUM" mit voller Kraft: normal viermal (gut 6 Sekunden), bei Wichtig sechsmal (knapp 10). */
+    /** Genau einmal "bum bum BUUUUM" mit voller Kraft, gut 2 Sekunden, bei Wichtig knapp 3. Danach ist von selbst Ruhe. */
     private static void buzz(Context c, boolean pri) {
         quiet();
         motor = Build.VERSION.SDK_INT >= 31 ? c.getSystemService(VibratorManager.class).getDefaultVibrator() : (Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
         if (motor == null || !motor.hasVibrator()) return;
         // Lange Stöße, weil der Motor erst nach etwa 100 ms seine volle Kraft hat
-        long[] beat = {190, 90, 190, 90, 720, 330};
-        int n = pri ? 6 : 4;
-        long[] times = new long[1 + n * beat.length];
-        int[] power = new int[times.length];
-        for (int k = 1; k < times.length; k++) { times[k] = beat[(k - 1) % beat.length]; power[k] = k % 2 == 1 ? 255 : 0; }
+        long[] times = {0, 220, 90, 220, 90, pri ? 2200 : 1500};
+        int[] power = {0, 255, 0, 255, 0, 255};
         VibrationEffect e = motor.hasAmplitudeControl() ? VibrationEffect.createWaveform(times, power, -1) : VibrationEffect.createWaveform(times, -1);
         if (Build.VERSION.SDK_INT >= 33) motor.vibrate(e, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM));
         else motor.vibrate(e, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
