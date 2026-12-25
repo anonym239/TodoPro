@@ -1,0 +1,41 @@
+Performing Streamed Install
+Success
+tap Allow -> 894 1360
+tap Allow -> 
+Test-Knopf 540 1551
+Test getippt bei 28
++29s:  android.title=String (Nächste Erinnerung: 25.12. 22:26);--;
++36s:  android.title=String (Nächste Erinnerung: 25.12. 22:26);--;
++43s:  android.title=String (Es klappt!); android.title=String (Nächste Erinnerung: 25.12. 22:27);--;
++51s:  android.title=String (Es klappt!); android.title=String (Nächste Erinnerung: 25.12. 22:27);--;
++58s:  android.title=String (Es klappt!); android.title=String (Nächste Erinnerung: 25.12. 22:27);--;
++65s:  android.title=String (Es klappt!); android.title=String (Nächste Erinnerung: 25.12. 22:27);--;
++72s:  android.title=String (Nächste Erinnerung: 25.12. 22:27);--;
++79s:  android.title=String (Nächste Erinnerung: 25.12. 22:27);--;
++86s:  android.title=String (Nächste Erinnerung: 25.12. 22:27);--;
++93s:  android.title=String (Nächste Erinnerung: 25.12. 22:27);--;
++100s:  android.title=String (Nächste Erinnerung: 25.12. 22:27);--;
++107s:  android.title=String (Nächste Erinnerung: 25.12. 22:27);--;
++114s:  android.title=String (Milch); android.title=String (Nächste Erinnerung: 25.12. 22:27);--;
++121s:  android.title=String (Milch); android.title=String (Nächste Erinnerung: 25.12. 22:27);--;
++128s:  android.title=String (Milch); android.title=String (Nächste Erinnerung: 25.12. 22:27);--;
++135s:  android.title=String (Milch); android.title=String (Nächste Erinnerung: 25.12. 22:27);--;
++142s:  android.title=String (Milch); android.title=String (Nächste Erinnerung: 25.12. 22:27);--;
++149s:  android.title=String (Milch); android.title=String (Nächste Erinnerung: 25.12. 22:27);--;
++156s:  android.title=String (Miete); android.title=String (Milch);--;
++163s:  android.title=String (Miete); android.title=String (Milch);--;
+--- Vibrationen
+    startTime: 12-25 22:26:07.981, endTime: 12-25 22:26:08.977, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.5882353, frequency=0.0, duration=50}, Step{amplitude=0.0, frequency=0.0, duration=60}, Step{amplitude=0.74509805, frequency=0.0, duration=50}, Step{amplitude=0.0, frequency=0.0, duration=60},
+    startTime: 12-25 22:27:19.035, endTime: 12-25 22:27:20.024, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.5882353, frequency=0.0, duration=50}, Step{amplitude=0.0, frequency=0.0, duration=60}, Step{amplitude=0.74509805, frequency=0.0, duration=50}, Step{amplitude=0.0, frequency=0.0, duration=60},
+    startTime: 12-25 22:27:59.018, endTime: 12-25 22:28:01.239, status: finished, effect: Mono{mEffect=Composed{segments=[Step{amplitude=0.5882353, frequency=0.0, duration=50}, Step{amplitude=0.0, frequency=0.0, duration=60}, Step{amplitude=0.74509805, frequency=0.0, duration=50}, Step{amplitude=0.0, frequency=0.0, duration=60},
+--- WebView
+Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 91.0.4472.114)
+--- Fenster
+text="Fri, Dec 25"
+text="Gmail"
+text="Photos"
+text="YouTube"
+text="Messages"
+text="Chrome"
+--- Log
