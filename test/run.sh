@@ -15,16 +15,18 @@ adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 8
 now=$(adb shell date +%s | tr -d '\r')
 d=$(python3 -c "
 import json,base64
-print(base64.urlsafe_b64encode(json.dumps([{'t':'Miete zahlen','p':1,'r':($now+100)*1000},{'t':'Brot kaufen','r':($now+130)*1000}]).encode()).decode().rstrip('='))")
+print(base64.urlsafe_b64encode(json.dumps([{'t':'Milch','r':($now+110)*1000},{'t':'Miete','p':1,'r':($now+150)*1000}]).encode()).decode().rstrip('='))")
 adb shell am start -W -a android.intent.action.VIEW -d "'https://todo-list43.netlify.app/teilen#d=$d'" $P >/dev/null; sleep 3
-adb shell input tap 539 2040; sleep 4; shot 1-erlaubnis; tap 'Allow'; sleep 3; shot 2-akku; tap 'Allow'; sleep 2; shot 3-liste
-echo "geplant $((now+100)) und $((now+130))"; adb shell dumpsys activity services $P | grep -E 'ServiceRecord|isForeground' | head -4
+adb shell input tap 539 2040; sleep 4; tap 'Allow'; sleep 3; tap 'Allow'; sleep 2
+adb shell input tap 897 238; sleep 2; adb shell input swipe 500 2100 500 500 300; sleep 2
+y=$(ui | python3 -c "
+import sys,re
+m=re.search(r'text=\"Nachricht testen[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',sys.stdin.read())
+print((int(m.group(1))+int(m.group(3)))//2,(int(m.group(2))+int(m.group(4)))//2) if m else None"); echo "Test-Knopf $y"
+adb shell input tap $y; echo "Test getippt bei $(( $(adb shell date +%s | tr -d '\r') - now ))"
 adb shell input keyevent HOME; adb shell am kill $P
-while [ $(adb shell date +%s | tr -d '\r') -lt $((now+103)) ]; do sleep 1; done; shot 4-erste
-while [ $(adb shell date +%s | tr -d '\r') -lt $((now+134)) ]; do sleep 1; done; shot 5-zweite
-adb shell dumpsys notification --noredact | grep -E "android.title|when=|creationTime|mSound=|mVibration" | grep -vE null | head -20
-adb shell dumpsys vibrator_manager | grep -i todopro | tail -6
-adb shell dumpsys activity services $P | grep -c ServiceRecord
-adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; adb shell input tap 897 238; sleep 2; adb shell input swipe 500 2100 500 700 300; sleep 2; shot 6-pruefung
+N(){ echo "+$(( $(adb shell date +%s | tr -d '\r') - now ))s: $(adb shell dumpsys notification --noredact | grep -A400 'Notification List' | grep -B0 'android.title=String' | sort -u | grep -vE 'Serial|keyboard|USB' | tr -s ' ' | tr '\n' ';')"; }
+while [ $(( $(adb shell date +%s | tr -d '\r') - now )) -lt 170 ]; do N; sleep 7; done
+echo '--- Vibrationen'; (adb shell dumpsys vibrator_manager || adb shell dumpsys vibrator) | grep -iE 'todopro' | cut -c1-330 | tail -12
 echo '--- WebView'; adb shell dumpsys webviewupdate | grep -i 'current webview'; echo '--- Fenster'; ui | grep -oE 'text="[^"]+"' | head -15
 echo '--- Log'; adb logcat -d | grep -E "FATAL|Uncaught|SyntaxError|at com.todopro|Exception.*todopro" | tail -25
