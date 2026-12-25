@@ -60,8 +60,10 @@ li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);b
 .tx:focus{background:light-dark(#fff6d1,#2b2a20);box-shadow:0 0 0 2.5px var(--sun)}
 .when{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px 0 8px;margin:0 0 4px;border-radius:10px;font-size:.85rem;font-weight:700;color:var(--link);background:light-dark(#e9edff,#1d2549)}
 .when svg{width:18px;height:18px}
-li.pri::after{content:"";position:absolute;left:0;top:12px;bottom:12px;width:5px;border-radius:5px;background:#e5382b}
-li.pri .mid{padding-left:18px}
+#todo{padding-top:8px}
+#todo li{border:1.5px solid var(--line);border-radius:18px;padding:3px 7px 3px 16px;margin-bottom:10px}
+:root[data-size=xl] #todo li{padding-bottom:8px}
+#todo li.pri{border-left:7px solid #e5382b;padding-left:12px}
 @keyframes ring{0%,100%{transform:none}15%,55%{transform:rotate(-14deg)}35%,75%{transform:rotate(14deg)}}
 :root[data-size=xl] li{flex-wrap:wrap;justify-content:flex-end;padding-bottom:8px}:root[data-size=xl] .mid{flex:1 1 60%}:root[data-size=xl] li::before{content:"";order:1;flex-basis:100%}:root[data-size=xl] .rm,:root[data-size=xl] .be{order:2}
 .be{flex:none;display:grid;justify-items:center;align-content:center;gap:4px;min-width:66px;min-height:56px;padding:6px 4px;border-radius:14px;color:var(--link);background:light-dark(#e9edff,#1d2549);margin-left:6px}
