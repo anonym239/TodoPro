@@ -1,10 +1,6 @@
-Die neue, einfache TodoPro-App.
+- Erinnerungen sind jetzt so zuverlässig gestellt wie ein Wecker
+- Die App zeigt an, wenn Benachrichtigungen ausgeschaltet sind, und hilft beim Einschalten
+- Neuer Knopf „Nachricht testen“ in den Einstellungen
+- Wichtige Aufgaben haben links einen schmalen roten Strich
 
-- Aufgaben hinzufügen, direkt durch Antippen ändern und löschen
-- Erinnerungen mit Nachricht aufs Handy, auch wenn die App zu ist
-- `!` vor dem Text macht eine Aufgabe wichtig
-- Konfetti, große Schrift, hell und dunkel
-- Handbuch in den Einstellungen
-- Läuft ohne Internet
-
-**Installieren:** `TodoPro.apk` unten antippen, öffnen und die Installation erlauben.
+**Aktualisieren:** `TodoPro.apk` unten antippen und über die alte App installieren. Deine Aufgaben bleiben.

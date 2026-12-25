@@ -25,6 +25,7 @@ final class Reminders {
             Set<String> open = new HashSet<>();
             JSONArray ev = events(c);
             for (int i = 0; i < ev.length(); i++) open.add(ev.getJSONObject(i).getString("id"));
+            if (old.has("test")) now.put("test", old.get("test"));
             for (String id : open) if (old.has(id)) now.put(id, old.get(id));
             for (int i = 0; i < list.length(); i++) {
                 JSONObject o = list.getJSONObject(i);
@@ -33,6 +34,26 @@ final class Reminders {
             for (Iterator<String> k = old.keys(); k.hasNext(); ) { String id = k.next(); if (!now.has(id)) manager(c).cancel(intent(c, "fire", id, null)); }
             put(c, "store", now);
             scheduleAll(c);
+        } catch (JSONException ignored) { }
+    }
+
+    /** Erlaubt das Handy Nachrichten, und ist keine der beiden Arten abgeschaltet? */
+    static boolean allowed(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (!nm.areNotificationsEnabled()) return false;
+        for (String id : new String[]{"normal", "wichtig"}) {
+            NotificationChannel n = nm.getNotificationChannel(id);
+            if (n != null && n.getImportance() == NotificationManager.IMPORTANCE_NONE) return false;
+        }
+        return true;
+    }
+
+    /** Nimmt denselben Weg wie eine echte Erinnerung. */
+    static synchronized void test(Context c) {
+        try {
+            JSONObject s = store(c), o = new JSONObject().put("id", "test").put("t", "Es klappt!").put("b", "So sehen deine Erinnerungen aus.").put("r", System.currentTimeMillis() + 10_000);
+            put(c, "store", s.put("test", o));
+            schedule(c, o);
         } catch (JSONException ignored) { }
     }
 
@@ -52,8 +73,13 @@ final class Reminders {
     private static void schedule(Context c, JSONObject o) {
         if (o == null) return;
         PendingIntent p = intent(c, "fire", o.optString("id"), null);
-        if (Build.VERSION.SDK_INT < 31 || manager(c).canScheduleExactAlarms()) manager(c).setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, o.optLong("r"), p);
+        if (Build.VERSION.SDK_INT < 31 || manager(c).canScheduleExactAlarms()) // Wie ein echter Wecker: Stromsparen darf ihn nicht verschieben
+            manager(c).setAlarmClock(new AlarmManager.AlarmClockInfo(o.optLong("r"), openApp(c)), p);
         else manager(c).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, o.optLong("r"), p);
+    }
+
+    private static PendingIntent openApp(Context c) {
+        return PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static PendingIntent intent(Context c, String action, String id, JSONObject o) {
@@ -102,12 +128,11 @@ final class Reminders {
         Bitmap b = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888);
         d.setBounds(0, 0, 192, 192);
         d.draw(new Canvas(b));
-        PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
         nm.notify(id, 1, new Notification.Builder(c, ch)
             .setSmallIcon(R.drawable.ic_stat).setLargeIcon(b).setColor(pri ? 0xffd92d20 : 0xff1f3fd6)
             .setContentTitle(o.optString("t")).setContentText(o.optString("b"))
             .setStyle(new Notification.BigTextStyle().bigText(o.optString("b")))
-            .setCategory(Notification.CATEGORY_REMINDER).setAutoCancel(true).setContentIntent(open)
+            .setCategory(Notification.CATEGORY_REMINDER).setAutoCancel(true).setContentIntent(openApp(c))
             .addAction(new Notification.Action.Builder(null, "Erledigt", intent(c, "done", id, o)).build())
             .addAction(new Notification.Action.Builder(null, "In 10 Min", intent(c, "later", id, o)).build())
             .build());

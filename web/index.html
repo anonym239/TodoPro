@@ -60,11 +60,10 @@ li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);b
 .tx:focus{background:light-dark(#fff6d1,#2b2a20);box-shadow:0 0 0 2.5px var(--sun)}
 .when{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px 0 8px;margin:0 0 4px;border-radius:10px;font-size:.85rem;font-weight:700;color:var(--link);background:light-dark(#e9edff,#1d2549)}
 .when svg{width:18px;height:18px}
-.sir{flex:none;align-self:stretch;width:44px;height:auto;padding:0 9px;margin:6px 14px 6px 0;border-radius:12px;background:#d92d20;color:#fff}
-.sir use{transform-origin:50% 90%;transform-box:fill-box;animation:ring 1.1s ease-in-out 3}
-li:not(.pri) .sir{display:none}
+li.pri::after{content:"";position:absolute;left:0;top:12px;bottom:12px;width:5px;border-radius:5px;background:#e5382b}
+li.pri .mid{padding-left:18px}
 @keyframes ring{0%,100%{transform:none}15%,55%{transform:rotate(-14deg)}35%,75%{transform:rotate(14deg)}}
-:root[data-size=xl] li{flex-wrap:wrap;justify-content:flex-end;padding-bottom:8px}:root[data-size=xl] .sir{min-height:52px}:root[data-size=xl] .mid{flex:1 1 60%}:root[data-size=xl] li::before{content:"";order:1;flex-basis:100%}:root[data-size=xl] .rm,:root[data-size=xl] .be{order:2}
+:root[data-size=xl] li{flex-wrap:wrap;justify-content:flex-end;padding-bottom:8px}:root[data-size=xl] .mid{flex:1 1 60%}:root[data-size=xl] li::before{content:"";order:1;flex-basis:100%}:root[data-size=xl] .rm,:root[data-size=xl] .be{order:2}
 .be{flex:none;display:grid;justify-items:center;align-content:center;gap:4px;min-width:66px;min-height:56px;padding:6px 4px;border-radius:14px;color:var(--link);background:light-dark(#e9edff,#1d2549);margin-left:6px}
 .be small{font-size:13px;line-height:1;font-weight:700}.be.on svg{fill:currentColor;animation:ring .8s ease-in-out 1}
 .rm{flex:none;display:grid;justify-items:center;align-content:center;gap:4px;min-width:64px;min-height:56px;padding:6px;border-radius:14px;color:var(--red);background:light-dark(#fdeceb,#3a1f22);margin-left:2px}
@@ -78,11 +77,13 @@ li:not(.pri) .sir{display:none}
 @keyframes grow{from{transform:scale(0)}}
 @keyframes rays{from{transform:scale(.4) rotate(-50deg);opacity:0}}
 @keyframes tick{from{stroke-dashoffset:60}to{stroke-dashoffset:0}}
+#noff{margin:16px 0 4px;padding:16px 18px;border-radius:16px;background:light-dark(#fdeceb,#3a1f22)}#noff b{display:block}#noff button{display:block;width:100%;margin-top:12px;border-radius:12px;background:#d92d20;color:#fff;font-weight:700}
 #moved{margin:16px 0 4px;padding:14px 18px;border-radius:16px;background:var(--sun);color:#12162b;font-weight:700}
 #note{font-size:.85rem;color:var(--soft);margin:16px 0 0}
 </style>
 <main class="in">
 <p id="moved" role="status" hidden></p>
+<div id="noff" role="alert" hidden><b>Benachrichtigungen sind aus</b>Ohne sie kann dich die App nicht erinnern.<button id="non">Einschalten</button></div>
 <ul id="todo" aria-label="Offene Aufgaben"></ul>
 <div id="empty" hidden><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><path class="ray" d="M60 6v10M60 104v10M6 60h10M104 60h10M22 22l7 7M91 91l7 7M98 22l-7 7M29 91l-7 7"/><circle cx="60" cy="60" r="34"/><path class="tick" d="M45 61l11 11 20-22"/></svg><b>Keine Aufgaben mehr</b>Oben kannst du eine neue Aufgabe eintragen.</div>
 
@@ -148,6 +149,8 @@ a.get{text-decoration:none}.get+.get{margin-top:8px}.blue{background:var(--top);
 <section id="appsec"><h4>App fürs Handy</h4>
 <a class="get" id="apk" href="https://github.com/anonym239/TodoPro/releases/latest/download/TodoPro.apk"><svg width="56" height="56"><use href="#icon"/></svg><span><b>.apk herunterladen</b>Für Android</span></a>
 <button class="get blue" id="send" hidden><svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 12h12M11 7l5 5-5 5M20 4v16"/></svg><span><b>In die App übertragen</b>Erst die App installieren</span></button></section>
+<section id="nsec" hidden><h4>Benachrichtigungen</h4>
+<button class="get line" id="ntest"><svg width="28" height="28"><use href="#bell"/></svg><span><b>Nachricht testen</b><span id="nst"></span></span></button></section>
 <h4>Hilfe</h4>
 <button class="get line" id="hb"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 6c-2-1.5-5-2-8-2v14c3 0 6 .5 8 2 2-1.5 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg><span><b>Handbuch</b>Alle Funktionen erklärt</span></button>
 </div></dialog>
@@ -157,11 +160,11 @@ a.get{text-decoration:none}.get+.get{margin-top:8px}.blue{background:var(--top);
 #book h4{margin:0 0 2px;font-size:1.05rem}#book p{margin:0;color:var(--soft)}#book p b{color:var(--ink)}
 </style>
 <dialog id="book" aria-labelledby="bkh"><div><div class="hd"><h3 id="bkh">Handbuch</h3><button id="bx" aria-label="Schließen"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<ul><li><span class=red><svg width="26" height="26" viewBox="0 0 24 24"><use href="#siren"/></svg></span><div><h4>Wichtige Aufgabe</h4><p>Schreib ein <b>!</b> vor den Text, zum Beispiel <b>! Miete zahlen</b>. Die Aufgabe rutscht nach oben und wird links rot.</p></div></li>
+<ul><li><span class=red><svg width="26" height="26" viewBox="0 0 24 24"><use href="#siren"/></svg></span><div><h4>Wichtige Aufgabe</h4><p>Schreib ein <b>!</b> vor den Text, zum Beispiel <b>! Miete zahlen</b>. Die Aufgabe rutscht nach oben und bekommt links einen roten Strich.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><div><h4>Neue Aufgabe</h4><p>Oben den Text eintippen und auf <b>Hinzufügen</b> tippen.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></span><div><h4>Text ändern</h4><p>Direkt auf den Text tippen und losschreiben. Es wird automatisch gespeichert.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><use href="#bell"/></svg></span><div><h4>Erinnern</h4><p>Auf die Glocke tippen und eine Zeit wählen: 15 oder 30 Minuten, 1 Stunde, morgen 9:00 oder eine eigene Zeit. Die Uhrzeit steht dann unter der Aufgabe.</p></div></li>
-<li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2"/></svg></span><div><h4>Nachricht aufs Handy</h4><p>In der Android-App kommt die Nachricht auch, wenn die App zu ist. Auf der Webseite nur, solange sie offen ist. In der Nachricht gibt es <b>Erledigt</b> und <b>In 10 Min</b>.</p></div></li>
+<li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2"/></svg></span><div><h4>Nachricht aufs Handy</h4><p>In der Android-App kommt die Nachricht auch, wenn die App zu ist. Auf der Webseite nur, solange sie offen ist. In der Nachricht gibt es <b>Erledigt</b> und <b>In 10 Min</b>. Kommt nichts an, tippe in den Einstellungen auf <b>Nachricht testen</b>.</p></div></li>
 <li><span class=red><svg width="26" height="26" viewBox="0 0 24 24"><use href="#siren"/></svg></span><div><h4>Wichtig an und aus</h4><p>Auf die Glocke tippen und unten <b>Wichtig</b> umschalten.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><div><h4>Fertig oder löschen</h4><p>Auf <b>Löschen</b> tippen. Die Aufgabe ist dann endgültig weg.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 20l5-12 7 7zM15 4v2M20 9h-2M19 4l-2 2"/></svg></span><div><h4>Konfetti</h4><p>Für jede fertige Aufgabe ein bisschen, und ganz viel, wenn alles geschafft ist.</p></div></li>
@@ -214,7 +217,7 @@ function when(r){
 }
 function row(x){
   const li=document.createElement('li');li.dataset.id=x.id;
-  li.innerHTML='<svg class="sir" width="34" height="34" role="img" aria-label="Wichtig"><use href="#siren"/></svg><div class="mid"><div class="tx" role="textbox" aria-label="Aufgabe ändern" contenteditable="plaintext-only" enterkeyhint="done" spellcheck="false"></div><button class="when" hidden></button></div><button class="be"><svg width="24" height="24"><use href="#bell"/></svg><small>Erinnern</small></button><button class="rm"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg><small>Löschen</small></button>';
+  li.innerHTML='<div class="mid"><div class="tx" role="textbox" aria-label="Aufgabe ändern" contenteditable="plaintext-only" enterkeyhint="done" spellcheck="false"></div><button class="when" hidden></button></div><button class="be"><svg width="24" height="24"><use href="#bell"/></svg><small>Erinnern</small></button><button class="rm"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg><small>Löschen</small></button>';
   return li;
 }
 // Texte und Anzahl aktualisieren
@@ -223,7 +226,7 @@ function paint(){
     let li=rows.get(x.id);if(!li)rows.set(x.id,li=row(x));
     const tx=li.querySelector('.tx');if(tx!==document.activeElement&&tx.textContent!==x.t)tx.textContent=x.t;
     li.lastChild.setAttribute('aria-label',x.t+' löschen');
-    li.classList.toggle('pri',!!x.p);
+    li.classList.toggle('pri',!!x.p);tx.setAttribute('aria-label',x.p?'Wichtige Aufgabe ändern':'Aufgabe ändern');
     const w=li.querySelector('.when'),b=li.querySelector('.be');w.hidden=!x.r;b.classList.toggle('on',!!x.r);
     b.setAttribute('aria-label',x.t+': Erinnerung einstellen');
     if(x.r){const h=when(x.r);if(w.dataset.h!==h){w.dataset.h=h;w.innerHTML='<svg><use href="#bell"/></svg>'+h}}
@@ -249,7 +252,7 @@ function place(first){
     else{const dy=y-e.getBoundingClientRect().top;if(Math.abs(dy)>1)anim(e,[{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:260})}
   });
 }
-const change=()=>{s.sample=false;save();paint()};
+const change=()=>{s.sample=false;save();paint();window.todoStatus?.()};
 // Konfetti: klein pro Aufgabe, groß wenn alles fertig ist
 const COL=['#ffd23f','#1f3fd6','#ff5a4d','#2fc4ff','#ff7ac8','#fff'];let bits=[],run=0;
 function boom(x,y,n,pow,dir=-Math.PI/2,spread=Math.PI*2){
@@ -332,6 +335,13 @@ window.todoEvents=()=>{
     if(e.a==='done'){s.items=s.items.filter(y=>y!==x);done++}else x.r=e.a==='later'?e.r:null}
   change();place();if(done)s.items.length?boom(innerWidth/2,innerHeight/2,60,13):party();
 };
+// Zeigt, ob das Handy Nachrichten erlaubt
+window.todoStatus=()=>{
+  if(!NATIVE)return;const ok=NATIVE.canNotify();
+  $('noff').hidden=ok||!s.items.some(x=>x.r);$('nst').textContent=ok?'Kommt nach 10 Sekunden':'Zuerst einschalten';
+};
+$('non').onclick=()=>NATIVE.enable();
+$('ntest').onclick=()=>{if(!NATIVE.canNotify())return NATIVE.enable();NATIVE.test();let n=10;const f=()=>{$('nst').textContent=n?`Kommt in ${n} Sekunden, schließ ruhig die App`:'Gesendet';if(n-->0)setTimeout(f,1000)};f()};
 window.todoImport=list=>{
   if(!Array.isArray(list))return;const have=new Set(s.items.map(x=>x.t.toLowerCase())),now=Date.now();let n=0;
   for(const e of list.slice(0,500)){const t=typeof e?.t==='string'?e.t.replace(/\s+/g,' ').trim().slice(0,300):'';if(!t||have.has(t.toLowerCase()))continue;
@@ -340,7 +350,7 @@ window.todoImport=list=>{
 };
 window.todoBack=()=>{const d=[...document.querySelectorAll('dialog[open]')].pop();if(d)shut(d);return !!d};
 const toldMoved=n=>{$('moved').textContent=n===1?'1 Aufgabe übernommen':n+' Aufgaben übernommen';$('moved').hidden=false;setTimeout(()=>$('moved').hidden=true,6000)};
-$('tst').hidden=LIVE;if(NATIVE)$('appsec').hidden=true;
+$('tst').hidden=LIVE;if(NATIVE){$('appsec').hidden=true;$('nsec').hidden=false}
 $('open').onclick=()=>{$('send').hidden=!CANSEND||!s.items.length;$('set').showModal()};
 $('close').onclick=()=>shut($('set'));
 $('set').addEventListener('click',e=>{const g=e.target.closest('.seg');if(g&&'v'in e.target.dataset){s[g.dataset.k]=e.target.dataset.v;save();paint()}});
@@ -352,7 +362,7 @@ if(!s.imported)try{
   if(a.length){const now=Date.now();s.items=[...(s.sample?[]:s.items),...a.map((x,i)=>({id:now+i,...x}))];s.sample=false;s.imported=true;save();moved=a.length}
 }catch{}
 paint();place(true);
-if(moved)toldMoved(moved);todoEvents();
+if(moved)toldMoved(moved);todoEvents();todoStatus();
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({draft:$('new').value}));
 const start=d=>{if(d?.draft)$('new').value=d.draft};
