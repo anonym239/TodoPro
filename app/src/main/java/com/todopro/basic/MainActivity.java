@@ -20,7 +20,7 @@ public class MainActivity extends Activity {
     private static WeakReference<MainActivity> live = new WeakReference<>(null);
     private WebView web;
     private boolean ready, asked;
-    private String pending;
+    private String pending, source = "file";
     private ValueCallback<Uri[]> picker;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -113,6 +113,9 @@ public class MainActivity extends Activity {
         if (i == null || (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
         Uri u = Intent.ACTION_SEND.equals(i.getAction()) ? (Uri) i.getParcelableExtra(Intent.EXTRA_STREAM) : i.getData();
         if (u == null || u.getScheme() == null) return;
+        // Links zum Übernehmen kommen aus der WhatsApp-Nachricht, todopro:// ist die eigene Webseite
+        boolean whatsapp = "https".equals(u.getScheme()) || String.valueOf(u.getAuthority()).contains("whatsapp") || String.valueOf(getReferrer()).contains("whatsapp");
+        source = "todopro".equals(u.getScheme()) ? "" : whatsapp ? "wa" : "file";
         try {
             switch (u.getScheme()) {
                 case "todopro": pending = u.getQueryParameter("d"); break;
@@ -133,7 +136,7 @@ public class MainActivity extends Activity {
 
     private void deliver() {
         if (!ready || pending == null) return;
-        js("todoOffer(" + JSONObject.quote(pending) + ")");
+        js("todoOffer(" + JSONObject.quote(pending) + ",'" + source + "')");
         pending = null;
     }
 
