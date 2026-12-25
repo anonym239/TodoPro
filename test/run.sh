@@ -18,7 +18,7 @@ import json,base64
 print(base64.urlsafe_b64encode(json.dumps([{'t':'Miete zahlen','p':True},{'t':'Brot kaufen','p':False}]).encode()).decode().rstrip('='))")
 adb shell am start -W -a android.intent.action.VIEW -d "'todopro://import?d=$d'" $P >/dev/null; sleep 3
 tap '(Übernehmen|ÜBERNEHMEN)'; shot 1-liste
-tap 'Brot kaufen: Erinnerung einstellen'; tap 'In 15 Min'; sleep 1; tap "Don.t allow"; shot 2-abgelehnt
+adb shell input tap 756 946; sleep 2; shot 1b-glocke; tap 'In 15 Min'; sleep 1; tap "Don.*t allow"; shot 2-abgelehnt
 tap 'Einschalten'; shot 3-frage; tap 'Allow'; sleep 1; shot 4-erlaubt
 echo '--- Wecker'; adb shell dumpsys alarm | grep -iE "alarmclock|$P" | head -12
 tap 'Einstellungen.*'; adb shell input swipe 500 1900 500 900; sleep 1; shot 5-einst
