@@ -1,6 +1,4 @@
-- Bei leerer Liste ist der Kasten weg: Regen und Schnee fallen frei neben der Sonne vorbei
-- Regentropfen prallen jetzt auch an der Sonne ab
-- Wolken sind immer vollständig, Überschriften leicht durchsichtig
+- Alles erledigt? Jetzt ein echter Böller in zwei Stufen: Erst Konfetti, dann knallt es mittendrin mit Blitz, Druckwelle, Funken, Rauch und Wackeln
 
 Wetterdaten: Open-Meteo.com
 

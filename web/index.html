@@ -208,7 +208,7 @@ a.get{text-decoration:none}.get+.get{margin-top:8px}.green{background:#12833f;co
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2"/></svg></span><div><h4>Nachricht aufs Handy</h4><p>In der Android-App kommt die Nachricht auch, wenn die App zu ist. Auf der Webseite nur, solange sie offen ist. In der Nachricht gibt es <b>Erledigt</b> und <b>In 10 Min</b>. Kommt nichts an, schau in den Einstellungen unter <b>Benachrichtigungen</b>: Dort steht, was noch fehlt.</p></div></li>
 <li><span class=red><svg width="26" height="26" viewBox="0 0 24 24"><use href="#siren"/></svg></span><div><h4>Wichtig wieder ausschalten</h4><p>Auf den Text tippen und das <b>!</b> löschen. Oder über die Glocke bei <b>Wichtig</b>.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><div><h4>Fertig oder löschen</h4><p>Auf den roten Papierkorb tippen. Die Aufgabe ist dann endgültig weg.</p></div></li>
-<li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 20l5-12 7 7zM15 4v2M20 9h-2M19 4l-2 2"/></svg></span><div><h4>Konfetti</h4><p>Für jede fertige Aufgabe ein bisschen, und ein dreifacher Böller, wenn alles geschafft ist.</p></div></li>
+<li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 20l5-12 7 7zM15 4v2M20 9h-2M19 4l-2 2"/></svg></span><div><h4>Konfetti</h4><p>Für jede fertige Aufgabe ein bisschen, und ein richtiger Böller, wenn alles geschafft ist.</p></div></li>
 <li><span><svg width="26" height="26"><use href="#plane"/></svg></span><div><h4>Per WhatsApp schicken</h4><p>Der grüne Knopf bei einer Aufgabe schickt deine ganze Liste als kurzen Link. Er gilt 30 Tage. Wer ihn antippt, sieht alles und kann es übernehmen. Es steht dann unter <b>Importiert von WhatsApp</b>. Diese Überschrift kannst du antippen und umbenennen, zum Beispiel in <b>Alex</b>.</p></div></li>
 <li><span><svg width="26" height="26"><use href="#plane"/></svg></span><div><h4>JSON-Datei</h4><p>In den Einstellungen kannst du deine Liste als Datei schicken oder sichern und eine Datei hinzufügen. Sie steht dann unter <b>Importiert</b>. Doppelte Aufgaben werden übersprungen.</p></div></li>
 <li><span><svg width="34" height="14"><use href="#cloud"/></svg></span><div><h4>Wetter-Hintergrund</h4><p>Der Himmel zeigt das Wetter bei dir: Sonne, Wolken, Regen, Schnee, Nebel, Gewitter und nachts Sterne mit der echten Mondphase. Stimmt der Ort nicht, trag ihn in den Einstellungen ein. Dort kannst du es auch ausschalten.</p></div></li>
@@ -376,31 +376,43 @@ const COL=['#ffd23f','#1f3fd6','#ff5a4d','#2fc4ff','#ff7ac8','#fff'];let bits=[]
 function boom(x,y,n,pow,dir=-Math.PI/2,spread=Math.PI*2,cols=COL,fade=.009,gen=0,every=1){
   if(calm.matches)return;
   for(let i=0;i<n;i++){const a=dir+(Math.random()-.5)*spread,v=pow*(.35+Math.random()*.65);
-    bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*7,h:4+Math.random()*6,a:Math.random()*6,va:(Math.random()-.5)*.4,c:cols[i%cols.length],o:cols!==COL||i%4===0,l:1,f:fade,g:i%every===0?gen:0,z:24+Math.random()*13})}
+    bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:6+Math.random()*7,h:4+Math.random()*6,a:Math.random()*6,va:(Math.random()-.5)*.4,c:cols[i%cols.length],o:cols!==COL||i%4===0,l:1,f:fade,g:i%every===0?gen:0,z:25+Math.random()*24})}
   if(!run){run=1;let last=0;const c=$('cf'),k=c.getContext('2d');
     requestAnimationFrame(function f(now){
       const q=Math.min(2.5,last?(now-last)/16.7:1);last=now;const r=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;
       if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}
-      k.setTransform(r,0,0,r,0,0);k.clearRect(0,0,W,H);
+      k.setTransform(r,0,0,r,0,0);k.lineCap='round';k.clearRect(0,0,W,H);
       for(const b of bits)if(b.g&&(b.z-=q)<=0){b.l=0;crack(b)}
       for(const b of bits){if(b.ring){b.l-=.075*q;k.globalAlpha=Math.max(0,b.l)*.85;k.fillStyle=b.c;k.beginPath();k.arc(b.x,b.y,b.ring*(1.25-b.l),0,7);k.fill();continue}
+        if(b.wave){b.l-=.05*q;k.globalAlpha=Math.max(0,b.l)*.8;k.strokeStyle=b.c;k.lineWidth=1+7*Math.max(0,b.l);k.beginPath();k.arc(b.x,b.y,b.wave*(1-b.l*b.l)+4,0,7);k.stroke();continue}
+        if(b.smoke){b.l-=.014*q;b.y+=b.vy*q;k.globalAlpha=Math.max(0,b.l)*.16;k.fillStyle='#c9ced8';k.beginPath();k.arc(b.x,b.y,b.smoke*(2-b.l),0,7);k.fill();continue}
+        if(b.flash){b.l-=.07*q;k.globalAlpha=Math.max(0,b.l)*.38;k.fillStyle='#fff6d6';k.fillRect(0,0,W,H);continue}
+        if(b.spark){b.vx*=.93**q;b.vy=b.vy*.93**q+.22*q;b.x+=b.vx*q;b.y+=b.vy*q;b.l-=b.f*q;k.globalAlpha=Math.max(0,b.l)*(b.l<.45&&Math.random()<.4?.25:1);k.strokeStyle=b.c;k.lineWidth=2.4;k.beginPath();k.moveTo(b.x,b.y);k.lineTo(b.x-b.vx*2.4,b.y-b.vy*2.4);k.stroke();continue}
         b.vx*=.985**q;b.vy=b.vy*.985**q+.32*q;b.x+=b.vx*q;b.y+=b.vy*q;b.a+=b.va*q;b.l-=b.f*q;
         k.save();k.globalAlpha=Math.max(0,Math.min(1,b.l*3));k.translate(b.x,b.y);k.rotate(b.a);k.scale(1,Math.cos(b.a*2)*.8+.2);k.fillStyle=b.c;
         if(b.o){k.beginPath();k.arc(0,0,b.w/2,0,7);k.fill()}else k.fillRect(-b.w/2,-b.h/2,b.w,b.h);k.restore()}
-      bits=bits.filter(b=>b.l>0&&b.y<H+30);
+      bits=bits.filter(b=>b.l>0&&!(b.y>H+30));
       if(bits.length)requestAnimationFrame(f);else{run=0;k.clearRect(0,0,W,H)}
     })}
 }
-// Böller: Aus Konfetti platzt neues Konfetti, und daraus noch einmal
+// Böller in zwei Stufen: Erst fliegt Konfetti, dann knallt es mittendrin mit Blitz, Druckwelle, Funken und Rauch
+let bang=0;
 function crack(b){
-  const big=b.g===2;
-  bits.push({ring:big?46:24,x:b.x,y:b.y,l:1,c:big?'#fff3b0':b.c});
-  if(b.x>-40&&b.x<innerWidth+40)boom(b.x,b.y,big?15:9,big?10:7,0,Math.PI*2,big?COL:[b.c,'#fff','#ffd23f'],big?.012:.017,b.g-1,big?5:1);
+  if(b.x<-30||b.x>innerWidth+30||b.y<-60)return;
+  const N=(a,z)=>a+Math.random()*(z-a);
+  bits.push({ring:58,x:b.x,y:b.y,l:1,c:'#fffbe0'},{wave:95,x:b.x,y:b.y,l:1,c:b.c},{smoke:N(26,40),x:b.x,y:b.y,vy:-.5,l:1});
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2+N(-.15,.15),v=N(9,23);bits.push({spark:1,x:b.x,y:b.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,f:N(.022,.042),c:['#fff','#ffe27a','#ffb21f','#ff6a3d',b.c][i%5]})}
+  boom(b.x,b.y,11,14,0,Math.PI*2,COL,.013);
+  if(performance.now()-bang>1500){
+    bang=performance.now();bits.push({flash:1,l:1});
+    for(const e of[document.querySelector('header .in'),document.querySelector('main')])anim(e,[[0,0],[-9,6],[8,-7],[-7,-4],[6,5],[-4,3],[2,-2],[0,0]].map(([x,y])=>({transform:`translate(${x}px,${y}px)`})),{duration:480,easing:'linear'});
+    if(!calm.matches)try{navigator.vibrate?.([90,25,45,20,70,25,40,20,110,30,45,20,60])}catch{}
+  }
 }
 function party(){
-  const W=innerWidth,H=innerHeight;
-  boom(W*.12,H*.86,42,25,-Math.PI/2+.32,.75,COL,.009,2,6);boom(W*.88,H*.86,42,25,-Math.PI/2-.32,.75,COL,.009,2,6);boom(W/2,H*.5,46,17,-Math.PI/2,Math.PI*2,COL,.009,2,8);
-  if(!calm.matches)try{navigator.vibrate?.([25,430,30,45,30,45,30,330,18,40,18,40,18,40,18,40,40])}catch{}
+  const W=innerWidth,H=innerHeight;bang=0;
+  boom(W*.12,H*.86,42,25,-Math.PI/2+.32,.75,COL,.009,1,7);boom(W*.88,H*.86,42,25,-Math.PI/2-.32,.75,COL,.009,1,7);boom(W/2,H*.5,42,17,-Math.PI/2,Math.PI*2,COL,.009,1,9);
+  if(!calm.matches)try{navigator.vibrate?.(25)}catch{}
 }
 async function remove(x){
   const li=rows.get(x.id),b=li.querySelector('.rm').getBoundingClientRect();
