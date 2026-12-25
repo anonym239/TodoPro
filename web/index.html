@@ -75,11 +75,6 @@ li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line);b
 .sh h2{flex:1;padding:8px 10px;margin-left:-10px!important;border-radius:12px;cursor:text;outline:0;overflow-wrap:anywhere;transition:background .12s,box-shadow .12s}
 .sh h2:focus{background:light-dark(#fff6d1,#2b2a20);box-shadow:0 0 0 2.5px var(--sun)}
 .sh h2:empty::before{content:"Name eingeben";color:var(--soft);font-weight:500}
-.sh .ad{margin:0;color:var(--link);background:light-dark(#e9edff,#1d2549)}
-.tx:empty::before{content:"Was ist zu tun?";color:var(--soft)}
-section.mt::after{content:"Noch leer. Mit + kommt etwas dazu.";color:var(--soft);font-size:.9rem}
-#nsb{display:flex;align-items:center;gap:8px;margin:14px auto 0;padding:0 16px;min-height:44px;color:var(--soft);font-size:.95rem;font-weight:500;border-radius:12px}
-#secp{display:flex;flex-wrap:wrap;gap:8px}#secp button{padding:0 16px;border:2px solid var(--line);border-radius:14px;font-weight:500;overflow-wrap:anywhere}#secp [aria-pressed=true]{border-color:var(--link);color:var(--link);font-weight:700}
 #lists h2{margin:0;font-size:1.1rem;font-weight:800;line-height:1.2}
 #lists li{border:1.5px solid var(--line);border-radius:18px;padding:5px 8px 3px 16px;margin-bottom:10px}
 :root[data-size=xl] #lists li{padding-bottom:8px}
@@ -112,7 +107,6 @@ section.mt::after{content:"Noch leer. Mit + kommt etwas dazu.";color:var(--soft)
 <div id="noff" role="alert" hidden><b>Benachrichtigungen sind aus</b>Ohne sie kann dich die App nicht erinnern.<button id="non">Einschalten</button></div>
 <div id="lists"><ul id="todo" aria-label="Eigene Aufgaben"></ul>
 <div id="secs"></div></div>
-<button id="nsb"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neuer Bereich</button>
 <div id="empty" hidden><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><path class="ray" d="M60 6v10M60 104v10M6 60h10M104 60h10M22 22l7 7M91 91l7 7M98 22l-7 7M29 91l-7 7"/><circle cx="60" cy="60" r="34"/><path class="tick" d="M45 61l11 11 20-22"/></svg><b>Keine Aufgaben mehr</b></div>
 
 <p id="note" hidden>Beispielaufgaben zum Ausprobieren. Tippe auf den Text, um ihn zu ändern.</p>
@@ -169,7 +163,6 @@ a.get{text-decoration:none}.get+.get{margin-top:8px}.green{background:#12833f;co
 <div class="pre" id="pre"><button data-n="15">In 15 Min</button><button data-n="30">In 30 Min</button><button data-n="60">In 1 Stunde</button><button data-n="m">Morgen 9:00</button><button data-n="1" id="tst" style="grid-column:1/-1;min-height:48px">In 1 Minute (zum Testen)</button></div>
 <h4>Eigene Zeit</h4>
 <form class="own" id="own"><input type="datetime-local" id="rtime" aria-label="Eigene Zeit"><button>Speichern</button></form>
-<section id="secw" hidden><h4>Bereich</h4><div id="secp"></div></section>
 <button class="sw" id="rpri" role="switch"><svg width="30" height="30"><use href="#siren"/></svg>Wichtig<i></i></button>
 <button id="roff">Erinnerung löschen</button>
 </div></dialog>
@@ -206,11 +199,10 @@ a.get{text-decoration:none}.get+.get{margin-top:8px}.green{background:#12833f;co
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></span><div><h4>Text ändern</h4><p>Direkt auf den Text tippen und losschreiben. Es wird automatisch gespeichert.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><use href="#bell"/></svg></span><div><h4>Erinnern</h4><p>Auf die Glocke tippen und eine Zeit wählen: 15 oder 30 Minuten, 1 Stunde, morgen 9:00 oder eine eigene Zeit. Die Uhrzeit steht dann unter der Aufgabe.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zM11 18h2"/></svg></span><div><h4>Nachricht aufs Handy</h4><p>In der Android-App kommt die Nachricht auch, wenn die App zu ist. Auf der Webseite nur, solange sie offen ist. In der Nachricht gibt es <b>Erledigt</b> und <b>In 10 Min</b>. Kommt nichts an, schau in den Einstellungen unter <b>Benachrichtigungen</b>: Dort steht, was noch fehlt.</p></div></li>
-<li><span class=red><svg width="26" height="26" viewBox="0 0 24 24"><use href="#siren"/></svg></span><div><h4>Wichtig an und aus</h4><p>Auf die Glocke tippen und unten <b>Wichtig</b> umschalten.</p></div></li>
+<li><span class=red><svg width="26" height="26" viewBox="0 0 24 24"><use href="#siren"/></svg></span><div><h4>Wichtig wieder ausschalten</h4><p>Auf den Text tippen und das <b>!</b> löschen. Oder über die Glocke bei <b>Wichtig</b>.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></span><div><h4>Fertig oder löschen</h4><p>Auf den roten Papierkorb tippen. Die Aufgabe ist dann endgültig weg.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 20l5-12 7 7zM15 4v2M20 9h-2M19 4l-2 2"/></svg></span><div><h4>Konfetti</h4><p>Für jede fertige Aufgabe ein bisschen, und ganz viel, wenn alles geschafft ist.</p></div></li>
-<li><span><svg width="26" height="26"><use href="#plane"/></svg></span><div><h4>Per WhatsApp schicken</h4><p>Der grüne Knopf bei einer Aufgabe schickt deine ganze Liste als kurzen Link. Er gilt 30 Tage. Wer ihn antippt, sieht alles und kann es übernehmen. Es steht dann unter <b>Importiert von WhatsApp</b>.</p></div></li>
-<li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7M18 14v6M15 17h6"/></svg></span><div><h4>Bereiche</h4><p>Ganz unten auf <b>Neuer Bereich</b> tippen und einen Namen schreiben. Mit <b>+</b> kommt eine Aufgabe dazu. Den Namen änderst du durch Antippen, auch bei Importiertem, zum Beispiel in <b>Alex</b>. Löschst du den Namen ganz, verschwindet der Bereich und die Aufgaben bleiben. Verschieben geht über die Glocke.</p></div></li>
+<li><span><svg width="26" height="26"><use href="#plane"/></svg></span><div><h4>Per WhatsApp schicken</h4><p>Der grüne Knopf bei einer Aufgabe schickt deine ganze Liste als kurzen Link. Er gilt 30 Tage. Wer ihn antippt, sieht alles und kann es übernehmen. Es steht dann unter <b>Importiert von WhatsApp</b>. Diese Überschrift kannst du antippen und umbenennen, zum Beispiel in <b>Alex</b>.</p></div></li>
 <li><span><svg width="26" height="26"><use href="#plane"/></svg></span><div><h4>JSON-Datei</h4><p>In den Einstellungen kannst du deine Liste als Datei schicken oder sichern und eine Datei hinzufügen. Sie steht dann unter <b>Importiert</b>. Doppelte Aufgaben werden übersprungen.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M3 19l5-13 5 13M5 14h6M15 19l3-8 3 8M16 16h4"/></svg></span><div><h4>Schrift und Farben</h4><p>In den Einstellungen: Schrift Normal, Groß oder Sehr groß, Farben Hell, Dunkel oder wie dein Handy.</p></div></li>
 <li><span><svg width="26" height="26" viewBox="0 0 24 24"><path d="M4 12h12M11 7l5 5-5 5M20 4v16"/></svg></span><div><h4>Von der Webseite in die App</h4><p>App installieren, die Webseite auf dem Handy öffnen, dann <b>Einstellungen</b> und <b>In die App übertragen</b>.</p></div></li></ul></div></dialog>
@@ -298,18 +290,18 @@ function place(first){
   for(const e of els())was.set(e,e.getBoundingClientRect().top);
   const ids=new Set(s.items.map(x=>x.id));
   for(const[id,li]of rows)if(!ids.has(id)){li.remove();rows.delete(id)}
-  s.secs=s.secs.filter(c=>!c.src||s.items.some(x=>x.f===c.id));
+  s.secs=s.secs.filter(c=>c.o&&s.items.some(x=>x.f===c.id));
   const known=new Set(s.secs.map(c=>c.id));for(const x of s.items)if(x.f&&!known.has(x.f))delete x.f;
   const fill=(b,f)=>{const a=s.items.filter(x=>(x.f||'')===f);
     [...a.filter(x=>x.p),...a.filter(x=>!x.p)].forEach((x,i)=>{const li=rows.get(x.id);if(b.children[i]!==li)b.insertBefore(li,b.children[i]||null)});return a.length};
   fill($('todo'),'');
   s.secs.forEach((c,i)=>{
     let e=secs.get(c.id);if(!e){secs.set(c.id,e=document.createElement('section'));e.dataset.sec=c.id;
-      e.innerHTML='<div class="sh"><h2 role="textbox" aria-label="Name des Bereichs" contenteditable="plaintext-only" enterkeyhint="done" spellcheck="false"></h2><button class="bt3 ad"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><ul></ul>'}
+      e.innerHTML='<div class="sh"><h2 role="textbox" aria-label="Name des Bereichs" contenteditable="plaintext-only" enterkeyhint="done" spellcheck="false"></h2></div><ul></ul>'}
     const h=e.querySelector('h2');if(h!==document.activeElement&&h.textContent!==c.n)h.textContent=c.n;
-    e.querySelector('.ad').setAttribute('aria-label','Neue Aufgabe in '+(c.n||'diesem Bereich'));e.lastChild.setAttribute('aria-label',c.n);
+    e.lastChild.setAttribute('aria-label',c.n);
     if($('secs').children[i]!==e)$('secs').insertBefore(e,$('secs').children[i]||null);
-    e.classList.toggle('mt',!fill(e.lastChild,c.id)&&!!c.n);
+    fill(e.lastChild,c.id);
   });
   for(const[id,e]of secs)if(!known.has(id)){secs.delete(id);e.remove()}
   $('empty').hidden=!!(s.items.length||s.secs.length);
@@ -366,29 +358,29 @@ $('add').onsubmit=e=>{e.preventDefault();const v=$('new').value.trim(),t=v.repla
   s.items.unshift({id:Date.now(),t,p:v[0]==='!',c:Date.now()});$('new').value='';change();place()};
 const list=$('lists'),item=e=>s.items.find(x=>x.id==e.target.closest('li')?.dataset.id);
 list.onclick=e=>{
-  const ad=e.target.closest('.ad');
-  if(ad){const n={id:Date.now(),t:'',p:false,c:Date.now(),f:ad.closest('section').dataset.sec};s.items.push(n);paint();place();rows.get(n.id).querySelector('.tx').focus();return}
-    const x=item(e);if(!x)return;if(e.target.closest('.rm'))remove(x);else if(e.target.closest('.wa'))wa(s.items);else if(e.target.closest('.be,.when'))askTime(x)};
+  const x=item(e);if(!x)return;if(e.target.closest('.rm'))remove(x);else if(e.target.closest('.wa'))wa(s.items);else if(e.target.closest('.be,.when'))askTime(x)};
 const text=e=>e.target.textContent.replace(/\s+/g,' ').trim();
 // Änderungen sofort speichern; ein leeres Feld behält den alten Text
 list.addEventListener('input',e=>{if(e.target.matches('h2')){const c=secOf(e),n=text(e);if(n&&c){c.n=n.slice(0,60);delete c.src;save()}return}
-  const x=item(e),t=text(e);if(x&&t){x.t=t;change()}});
+  const x=item(e),v=text(e),t=v.replace(/^!+\s*/,'');if(!x)return;x.p=v[0]==='!';if(t)x.t=t;change()});
 list.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape'){if(e.target.matches('.tx,h2')){e.preventDefault();e.target.blur()}}});
+// Beim Antippen erscheint das ! wieder. Löschen nimmt die Prio weg, davorschreiben setzt sie
+list.addEventListener('focusin',e=>{
+  const el=e.target,x=item(e);if(!x||!el.matches('.tx')||!x.p)return;
+  el.textContent='! '+x.t;const end=()=>{if(document.activeElement===el)getSelection().collapse(el.firstChild,el.textContent.length)};end();requestAnimationFrame(end);
+});
 const secOf=e=>s.secs.find(c=>c.id===e.target.closest('section')?.dataset.sec);
 list.addEventListener('focusout',e=>{
   // Leerer Name löst den Bereich auf, die Aufgaben rutschen zu den eigenen
   if(e.target.matches('h2')){const c=secOf(e);if(!c)return;if(!text(e)){s.secs=s.secs.filter(y=>y!==c);for(const x of s.items)if(x.f===c.id)delete x.f}change();place();return}
   const x=item(e);if(!x||!e.target.matches('.tx'))return;if(!x.t){s.items=s.items.filter(y=>y!==x);save();paint();return place()}
-  const m=x.t.match(/^!+\s*(.+)$/);if(m){x.t=m[1];x.p=true}e.target.textContent=x.t;if(m){change();place()}});
-$('nsb').onclick=()=>{const c={id:'s'+Date.now(),n:''};s.secs.push(c);place();const h=secs.get(c.id).querySelector('h2');h.focus();h.scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'})};
-const secRow=()=>{$('secw').hidden=!s.secs.length;$('secp').replaceChildren(...[{id:'',n:'Eigene'},...s.secs].map(c=>{const b=document.createElement('button');b.textContent=c.n;b.dataset.s=c.id;b.setAttribute('aria-pressed',(cur.f||'')===c.id);return b}))};
-$('secp').onclick=e=>{const v=e.target.dataset.s;if(v===undefined)return;if(v)cur.f=v;else delete cur.f;change();place();secRow()};
+  e.target.textContent=x.t;save();paint();place()});
 // Erinnerungen
 let cur=null,ring=null;
 const local=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
 function askTime(x){
   cur=x;$('rt').textContent=x.t;$('rtime').min=local(new Date());$('rtime').value=local(new Date(x.r||Date.now()+36e5));
-  $('roff').hidden=!x.r;$('rpri').setAttribute('aria-checked',!!x.p);secRow();$('rem').showModal();
+  $('roff').hidden=!x.r;$('rpri').setAttribute('aria-checked',!!x.p);$('rem').showModal();
 }
 function setTime(ms){cur.r=ms;change();shut($('rem'))}
 $('pre').onclick=e=>{const n=e.target.dataset.n;if(!n)return;
@@ -473,7 +465,7 @@ async function wa(list){
 $('wal').onclick=()=>{if(s.items.length)wa(s.items);else $('wal').querySelector('b').textContent='Die Liste ist noch leer'};
 $('jout').onclick=async()=>{
   const name='TodoPro-'+dmy(Date.now()).replace(/\./g,'-')+'.json';
-  const data=JSON.stringify({app:'TodoPro',version:1,todos:s.items.map(x=>({text:x.t,bereich:s.secs.find(c=>c.id===x.f)?.n||null,wichtig:!!x.p,erstellt:new Date(x.c).toISOString(),erinnerung:x.r?new Date(x.r).toISOString():null}))},null,2);
+  const data=JSON.stringify({app:'TodoPro',version:1,todos:s.items.map(x=>({text:x.t,wichtig:!!x.p,erstellt:new Date(x.c).toISOString(),erinnerung:x.r?new Date(x.r).toISOString():null}))},null,2);
   if(NATIVE)return NATIVE.shareFile(name,data);
   const f=new File([data],name,{type:'application/json'});
   if(navigator.canShare?.({files:[f]}))try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}
@@ -489,7 +481,7 @@ window.todoOffer=(raw,src='file')=>{if(/^[A-Za-z0-9]{16}$/.test(raw)){openLink(r
   let v;try{v=JSON.parse(/^\s*[\[{]/.test(raw)?raw:new TextDecoder().decode(unb(raw)))}catch{return false}
   const a=Array.isArray(v)?v:v?.todos,ms=x=>typeof x==='number'?x:typeof x==='string'?Date.parse(x)||0:0;if(!Array.isArray(a))return false;
   offer=a.slice(0,500).filter(e=>e&&typeof(e.t??e.text)==='string'&&(e.t??e.text).trim()).map(e=>{const r=ms(e.r??e.erinnerung),c=ms(e.c??e.erstellt);
-    return{t:(e.t??e.text).replace(/\s+/g,' ').trim().slice(0,300),p:!!(e.p??e.wichtig),r:r>Date.now()?r:null,c:c>1e12&&c<=Date.now()?c:Date.now(),b:typeof e.bereich==='string'?e.bereich.trim().slice(0,60):''}});
+    return{t:(e.t??e.text).replace(/\s+/g,' ').trim().slice(0,300),p:!!(e.p??e.wichtig),r:r>Date.now()?r:null,c:c>1e12&&c<=Date.now()?c:Date.now()}});
   if(!offer.length)return false;
   $('inh').textContent=(offer.length===1?'1 Aufgabe':offer.length+' Aufgaben')+(src==='wa'?' von WhatsApp':src?' aus der Datei':' von der Webseite');
   $('inl').replaceChildren(...offer.map(x=>{const l=document.createElement('li');l.textContent=x.t+(x.r?', '+when(x.r):'');if(x.p)l.className='pri';return l}));
@@ -497,16 +489,15 @@ window.todoOffer=(raw,src='file')=>{if(/^[A-Za-z0-9]{16}$/.test(raw)){openLink(r
   $('inc').showModal();return true;
 };
 $('inx').onclick=()=>shut($('inc'));
-// Wohin mit der Aufgabe: gleichnamiger Bereich, sonst der Import-Bereich
-function target(b){
-  let c;const mk=x=>{s.secs.push(x={id:'s'+Date.now()+s.secs.length,...x});return x};
-  if(b&&from!=='wa')c=s.secs.find(x=>x.n===b)||mk({n:b});
-  else if(from)c=s.secs.find(x=>x.src===from)||mk({n:from==='wa'?'Importiert von WhatsApp':'Importiert',src:from,o:from});
-  return c?.id;
+// Importiertes kommt in den Bereich, der noch den automatischen Namen hat
+function target(){
+  if(!from)return;let c=s.secs.find(x=>x.src===from);
+  if(!c)s.secs.push(c={id:'s'+Date.now(),n:from==='wa'?'Importiert von WhatsApp':'Importiert',src:from,o:from});
+  return c.id;
 }
 $('ino').onclick=()=>{
   const have=new Set(s.sample?[]:s.items.filter(x=>from!=='wa'||s.secs.some(c=>c.id===x.f&&c.o==='wa')).map(x=>x.t.toLowerCase())),now=Date.now();let n=0;if(s.sample)s.items=[];
-  for(const e of offer){const k=e.t.toLowerCase();if(have.has(k))continue;have.add(k);const{b,...y}=e,f=target(b);s.items.push({id:now+n++,...y,...(f&&{f})})}
+  for(const e of offer){const k=e.t.toLowerCase();if(have.has(k))continue;have.add(k);const f=target();s.items.push({id:now+n++,...e,...(f&&{f})})}
   offer=[];shut($('inc'));change();place();n?toldMoved(n):toldMoved(0);
 };
 const fromLink=()=>{const m=location.hash.match(/^#(?:d=([\w-]+)|([A-Za-z0-9]{16}))$/);if(!m)return;history.replaceState(null,'',location.pathname.replace(/(teilen|t)\/?$/,''));todoOffer(m[1]||m[2],'wa')};
@@ -519,7 +510,7 @@ $('open').onclick=()=>{$('send').hidden=!CANSEND||!s.items.length;window.todoSta
 $('close').onclick=()=>shut($('set'));
 $('set').addEventListener('click',e=>{const g=e.target.closest('.seg');if(g&&'v'in e.target.dataset){s[g.dataset.k]=e.target.dataset.v;save();paint()}});
 $('hb').onclick=()=>$('book').showModal();$('bx').onclick=()=>shut($('book'));
-$('send').onclick=()=>{const b=new TextEncoder().encode(JSON.stringify(s.items.map(({t,p,r,c,f})=>({t,p:!!p,r:r||null,c,bereich:s.secs.find(y=>y.id===f)?.n}))));
+$('send').onclick=()=>{const b=new TextEncoder().encode(JSON.stringify(s.items.map(({t,p,r,c})=>({t,p:!!p,r:r||null,c}))));
   location.href='todopro://import?d='+btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 // Älteren Einträgen das Erstell-Datum nachtragen
 {let v=[];try{v=JSON.parse(localStorage.getItem('todopro_v11_tasks'))||[]}catch{}
