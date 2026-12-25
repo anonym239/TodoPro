@@ -119,7 +119,7 @@ public class MainActivity extends Activity {
         try {
             switch (u.getScheme()) {
                 case "todopro": pending = u.getQueryParameter("d"); break;
-                case "https": pending = u.getFragment() != null && u.getFragment().startsWith("d=") ? u.getFragment().substring(2) : null; break;
+                case "https": pending = u.getFragment() == null ? null : u.getFragment().replaceFirst("^d=", ""); break;
                 case "content":
                     try (InputStream in = getContentResolver().openInputStream(u)) {
                         ByteArrayOutputStream out = new ByteArrayOutputStream();

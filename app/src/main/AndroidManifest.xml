@@ -5,6 +5,7 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application android:label="TodoPro" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="true">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
@@ -24,6 +25,7 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="todo-list43.netlify.app" android:path="/teilen"/>
+                <data android:scheme="https" android:host="todo-list43.netlify.app" android:path="/t"/>
             </intent-filter>
             <intent-filter android:label="In TodoPro öffnen">
                 <action android:name="android.intent.action.VIEW"/>
