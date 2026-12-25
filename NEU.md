@@ -1,5 +1,4 @@
-- Die Testnachricht kommt genau einmal und nie wieder von selbst
-- Neue Vibration im Takt des Glockentons: drei Anschläge, ein satter Schlag, der ausklingt, und ein leises Nachpochen. Bei wichtigen Aufgaben zweimal
-- Jede Erinnerung steht einzeln mit dem Namen der Aufgabe da
+- Vibration jetzt mit voller Kraft und viel länger: fester Rhythmus „bum bum BUUUM“, gut 6 Sekunden, bei wichtigen Aufgaben knapp 10
+- Sie hört sofort auf, wenn du die Nachricht wegwischst, antippst oder „Erledigt“ drückst
 
 **Aktualisieren:** `TodoPro.apk` unten antippen und über die alte App installieren. Deine Aufgaben bleiben.
