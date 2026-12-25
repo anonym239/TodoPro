@@ -23,7 +23,7 @@
 .be,.when,.pre button,.ba button,#book li>span{background:#e9edff!important}.rm,#noff{background:#fdeceb!important}#ban{background:#fff!important}#book li>.red{background:#d92d20!important}}
 :root[data-size=l]{font-size:21px}:root[data-size=xl]{font-size:25px}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%}html{overflow-x:hidden;scrollbar-width:none}html::-webkit-scrollbar{display:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.4 Figtree,system-ui,sans-serif;overflow-x:clip;transition:background .18s,color .18s}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;min-height:48px;-webkit-tap-highlight-color:transparent;transition:transform .1s var(--ease),background .15s}
@@ -243,7 +243,7 @@ dialog[open]>div>:nth-child(2){animation-delay:.02s}dialog[open]>div>:nth-child(
 .wx header{background:none;overflow:visible}.wx .glow{display:none}.wx header .bar,.wx header form,.wx #date{position:relative;z-index:1}
 .wx #date{margin:4px 0 30px;color:#fff}.wx .in>#date{text-shadow:0 1px 3px #0006}.wx h1{text-shadow:0 1px 4px #0005}
 #tmp:not(:empty)::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:currentColor;margin:0 8px 4px 0}
-.wx .sh h2,.wx #note,.wx #empty{background:var(--bg)}.wx .sh h2{flex:0 1 auto;margin-left:0!important;padding-inline:14px}.wx #note{padding:12px 16px;border-radius:14px}.wx #empty{padding:36px 20px;margin-top:16px;border-radius:24px}
+.wx #note{background:var(--bg)}.wx .sh h2:not(:focus){background:#0a123073;color:#fff}.wx #empty,.wx #empty b{color:#fff;text-shadow:0 1px 3px #000a,0 2px 14px #0008}.wx .sh h2{flex:0 1 auto;margin-left:0!important;padding-inline:14px}.wx #note{padding:12px 16px;border-radius:14px}.wx #empty{padding:44px 0 20px}
 .wx #lists li{border-color:light-dark(#ffffff,#2b3150);box-shadow:0 2px 10px #0a123026}.wx #lists li.pri{border-left-color:#e5382b}
 .wx #lists li:focus-within{box-shadow:0 8px 24px #0a123059}
 .wx.snowy #lists li{border-top:5px solid #fff}
@@ -649,10 +649,10 @@ function wet(now){
   const q=Math.min(2.5,wl?(now-wl)/16.7:1);wl=now;
   if(scene.kind==='snow'){k.fillStyle='#fff';for(const d of drops){d.p+=.02*q;d.y+=1.3*d.z*q;d.x+=Math.sin(d.p)*.6*q;if(d.y>H+5){d.y=-5;d.x=Math.random()*W}k.globalAlpha=.45+d.z*.35;k.beginPath();k.arc(d.x,d.y,1.4+d.z*1.7,0,7);k.fill()}k.globalAlpha=1;return}
   // Tropfen zerplatzen auf den Karten
-  if(now-topsAt>400){topsAt=now;tops=[...document.querySelectorAll('#add,#lists li')].slice(0,14).map(e=>e.getBoundingClientRect()).filter(r=>r.top>0&&r.top<H)}
+  if(now-topsAt>400){topsAt=now;tops=[...document.querySelectorAll('#add,#lists li')].slice(0,14).map(e=>e.getBoundingClientRect()).filter(r=>r.top>0&&r.top<H);if(!$('empty').hidden){const o=$('empty').querySelector('circle').getBoundingClientRect();if(o.top<H)tops.push({cx:o.left+o.width/2,cy:o.top+o.height/2,r:o.width/2})}}
   const sl=.16;k.strokeStyle='#dbe9ff';k.lineWidth=1.3;k.globalAlpha=.55;k.beginPath();
   for(const d of drops){d.y+=15*d.z*q;d.x-=15*sl*d.z*q;if(d.y>H+20){d.y=-20;d.x=Math.random()*W*1.2}k.moveTo(d.x,d.y);k.lineTo(d.x+16*sl*d.z,d.y-16*d.z)}k.stroke();
-  if(tops.length&&Math.random()<drops.length/160*q){const r=tops[Math.random()*tops.length|0];for(let i=0;i<3;i++)spl.push({x:r.left+14+Math.random()*(r.width-28),y:r.top-1,vx:(Math.random()-.5)*2.4,vy:-1.2-Math.random()*1.6,l:1})}
+  if(tops.length&&Math.random()<drops.length/160*q){const r=tops[Math.random()*tops.length|0];const w=-Math.PI*(.15+Math.random()*.7),X=r.r?r.cx+Math.cos(w)*(r.r+1):r.left+14+Math.random()*(r.width-28),Y=r.r?r.cy+Math.sin(w)*(r.r+1):r.top-1;for(let i=0;i<4;i++)spl.push({x:X,y:Y,vx:(Math.random()-.5)*2.4+(r.r?Math.cos(w)*1.3:0),vy:-1.2-Math.random()*1.6,l:1})}
   k.fillStyle='#e6f0ff';for(const b of spl){b.vy+=.16*q;b.x+=b.vx*q;b.y+=b.vy*q;b.l-=.06*q;k.globalAlpha=Math.max(0,b.l);k.fillRect(b.x,b.y,2,2)}spl=spl.filter(b=>b.l>0);k.globalAlpha=1;
 }
 function flash(){boltT=setTimeout(()=>{if(!document.hidden)anim($('bolt'),[{opacity:0},{opacity:.55},{opacity:.05},{opacity:.35},{opacity:0}],{duration:420,easing:'linear'});flash()},7000+Math.random()*11000)}

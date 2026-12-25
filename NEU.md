@@ -1,6 +1,6 @@
-- Hintergrund zeigt das Wetter bei dir: Sonne, Wolken, Regen, Schnee, Nebel, Gewitter, nachts Sterne und der echte Mond
-- Alles erledigt? Jetzt dreifacher Böller: Aus Konfetti platzt Konfetti und daraus noch einmal
-- Hinzufügen wieder ruhig, gelöschte Aufgaben wischen nach links weg
+- Bei leerer Liste ist der Kasten weg: Regen und Schnee fallen frei neben der Sonne vorbei
+- Regentropfen prallen jetzt auch an der Sonne ab
+- Wolken sind immer vollständig, Überschriften leicht durchsichtig
 
 Wetterdaten: Open-Meteo.com
 
