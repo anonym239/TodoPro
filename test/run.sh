@@ -16,12 +16,13 @@ d=$(python3 -c "
 import json,base64
 print(base64.urlsafe_b64encode(json.dumps([{'t':'Miete zahlen','p':1,'c':1798000000000},{'t':'Brot kaufen'}]).encode()).decode().rstrip('='))")
 adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "'https://todo-list43.netlify.app/teilen#d=$d'" $P; sleep 3; shot 1-link
-adb shell input tap 540 1700; sleep 1; ui > out/u.xml
-adb shell input tap 540 1950; sleep 2; shot 2-nach
-adb shell input tap 900 238; sleep 2; shot 3-einst
-adb shell input tap 540 1870; sleep 3; shot 4-json-teilen; ui | grep -oE 'text="[^"]+"' | head -20
-adb shell input keyevent BACK; sleep 2; shot 5-zurueck
+adb shell input tap 539 2040; sleep 2; shot 2-nach
+adb shell input tap 897 238; sleep 2; shot 3-einst
+adb shell input tap 539 1741; sleep 5; shot 4-json-teilen
+adb shell input keyevent BACK; sleep 2
 echo '{"app":"TodoPro","todos":[{"text":"Aus Datei","wichtig":true}]}' > /tmp/a.json; adb push /tmp/a.json /sdcard/Download/a.json
-adb shell input tap 540 2190; sleep 4; shot 6-datei
-tap 'a.json'; sleep 3; shot 7-aus-datei
+adb shell input tap 539 1978; sleep 6; shot 5-datei
+tap 'a.json'; sleep 4; shot 6-aus-datei
+adb shell input tap 539 2040; sleep 9; shot 7-liste
+adb shell input tap 704 1091; sleep 9; shot 8-whatsapp; adb shell dumpsys activity activities | grep -m3 -iE 'topResumed|wa.me'
 echo '--- Log'; adb logcat -d | grep -E "FATAL|Uncaught" | tail
