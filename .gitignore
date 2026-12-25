@@ -2,3 +2,5 @@
 build/
 local.properties
 .idea/
+node_modules/
+.netlify/

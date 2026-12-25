@@ -5,6 +5,10 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <application android:label="TodoPro" android:icon="@mipmap/ic_launcher" android:theme="@style/App" android:allowBackup="true">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
@@ -24,6 +28,7 @@
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="todo-list43.netlify.app" android:path="/teilen"/>
+                <data android:scheme="https" android:host="todo-list43.netlify.app" android:path="/t"/>
             </intent-filter>
             <intent-filter android:label="In TodoPro öffnen">
                 <action android:name="android.intent.action.VIEW"/>
@@ -37,6 +42,9 @@
             </intent-filter>
         </activity>
         <provider android:name=".Files" android:authorities="com.todopro.basic.files" android:exported="false" android:grantUriPermissions="true"/>
+        <service android:name=".Keep" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Hält gestellte Erinnerungen am Leben"/>
+        </service>
         <receiver android:name=".Alarm" android:exported="false"/>
         <receiver android:name=".Boot" android:exported="false">
             <intent-filter>

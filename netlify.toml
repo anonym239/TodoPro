@@ -1,8 +1,16 @@
 [build]
   publish = "web"
 
+[functions]
+  directory = "netlify/functions"
+
 # Links aus WhatsApp: gleiche Seite, wird mit installierter App direkt dort geöffnet
 [[redirects]]
   from = "/teilen"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/t"
   to = "/index.html"
   status = 200

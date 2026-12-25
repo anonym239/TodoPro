@@ -11,8 +11,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
-      - run: chmod +x gradlew && ./gradlew :app:lintVitalRelease :app:assembleRelease --no-daemon
+        with: { distribution: temurin, java-version: '17', cache: gradle }
+      - run: |
+          chmod +x gradlew
+          # Baustein-Server sind manchmal kurz überlastet, dann noch einmal versuchen
+          for i in 1 2 3; do ./gradlew :app:lintVitalRelease :app:assembleRelease --no-daemon && exit 0; sleep $((i * 40)); done; exit 1
       - run: cp app/build/outputs/apk/release/app-release.apk TodoPro.apk
       - uses: actions/upload-artifact@v4
         with: { name: TodoPro-APK, path: TodoPro.apk }

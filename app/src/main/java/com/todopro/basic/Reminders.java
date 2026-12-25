@@ -5,8 +5,11 @@ import android.content.*;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
+import android.media.AudioAttributes;
 import android.net.Uri;
 import android.os.Build;
+import android.os.PowerManager;
+import android.os.VibrationEffect;
 import java.util.*;
 import org.json.*;
 
@@ -34,6 +37,7 @@ final class Reminders {
             for (Iterator<String> k = old.keys(); k.hasNext(); ) { String id = k.next(); if (!now.has(id)) manager(c).cancel(intent(c, "fire", id, null)); }
             put(c, "store", now);
             scheduleAll(c);
+            Keep.update(c);
         } catch (JSONException ignored) { }
     }
 
@@ -41,7 +45,7 @@ final class Reminders {
     static boolean allowed(Context c) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (!nm.areNotificationsEnabled()) return false;
-        for (String id : new String[]{"normal", "wichtig"}) {
+        for (String id : new String[]{"erinnerung", "alarm"}) {
             NotificationChannel n = nm.getNotificationChannel(id);
             if (n != null && n.getImportance() == NotificationManager.IMPORTANCE_NONE) return false;
         }
@@ -54,7 +58,45 @@ final class Reminders {
             JSONObject s = store(c), o = new JSONObject().put("id", "test").put("t", "Es klappt!").put("b", "So sehen deine Erinnerungen aus.").put("r", System.currentTimeMillis() + 10_000);
             put(c, "store", s.put("test", o));
             schedule(c, o);
+            Keep.update(c);
         } catch (JSONException ignored) { }
+    }
+
+    static boolean keepOn(Context c) { return prefs(c).getBoolean("keep", true); }
+    static void setKeep(Context c, boolean on) { prefs(c).edit().putBoolean("keep", on).commit(); Keep.update(c); }
+
+    static synchronized JSONObject next(Context c) {
+        JSONObject s = store(c), best = null;
+        for (Iterator<String> k = s.keys(); k.hasNext(); ) {
+            JSONObject o = s.optJSONObject(k.next());
+            if (o != null && (best == null || o.optLong("r") < best.optLong("r"))) best = o;
+        }
+        return best;
+    }
+
+    /** Holt alles nach, was schon dran gewesen wäre. */
+    static void fireDue(Context c) {
+        List<String> due = new ArrayList<>();
+        synchronized (Reminders.class) {
+            JSONObject s = store(c);
+            for (Iterator<String> k = s.keys(); k.hasNext(); ) { String id = k.next(); if (s.optJSONObject(id) != null && s.optJSONObject(id).optLong("r") <= System.currentTimeMillis()) due.add(id); }
+        }
+        for (String id : due) {
+            manager(c).cancel(intent(c, "fire", id, null));
+            handle(c, new Intent("fire").setData(Uri.fromParts("todo", id, null)));
+        }
+    }
+
+    static String status(Context c) {
+        try {
+            JSONObject n = next(c);
+            return new JSONObject().put("notify", allowed(c))
+                .put("exact", Build.VERSION.SDK_INT < 31 || manager(c).canScheduleExactAlarms())
+                .put("battery", c.getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(c.getPackageName()))
+                .put("maker", Build.MANUFACTURER).put("model", Build.MODEL).put("sdk", Build.VERSION.SDK_INT)
+                .put("keep", keepOn(c)).put("next", n == null ? 0 : n.optLong("r"))
+                .put("lastDue", prefs(c).getLong("lastDue", 0)).put("lastAt", prefs(c).getLong("lastAt", 0)).toString();
+        } catch (JSONException e) { return "{}"; }
     }
 
     static synchronized String takeEvents(Context c) {
@@ -78,12 +120,12 @@ final class Reminders {
         else manager(c).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, o.optLong("r"), p);
     }
 
-    private static PendingIntent openApp(Context c) {
+    static PendingIntent openApp(Context c) {
         return PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
     }
 
     private static PendingIntent intent(Context c, String action, String id, JSONObject o) {
-        Intent i = new Intent(c, Alarm.class).setAction(action).setData(Uri.fromParts("todo", id, null));
+        Intent i = new Intent(c, Alarm.class).setAction(action).setData(Uri.fromParts("todo", id, null)).addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
         if (o != null) i.putExtra("o", o.toString());
         return PendingIntent.getBroadcast(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
@@ -98,6 +140,7 @@ final class Reminders {
                 JSONObject o = s.optJSONObject(id);
                 if (o == null) return;
                 s.remove(id);
+                prefs(c).edit().putLong("lastDue", o.optLong("r")).putLong("lastAt", System.currentTimeMillis()).commit();
                 e.put("a", "fired");
                 show(c, nm, o);
             } else if ("later".equals(a)) {
@@ -114,15 +157,25 @@ final class Reminders {
             put(c, "store", s);
             put(c, "events", events(c).put(e));
         } catch (JSONException ignored) { }
+        Keep.update(c);
         MainActivity.refresh();
     }
 
     private static void show(Context c, NotificationManager nm, JSONObject o) {
         boolean pri = o.optBoolean("p");
-        String id = o.optString("id"), ch = pri ? "wichtig" : "normal";
+        String id = o.optString("id"), ch = pri ? "alarm" : "erinnerung";
         NotificationChannel n = new NotificationChannel(ch, pri ? "Wichtige Erinnerungen" : "Erinnerungen", NotificationManager.IMPORTANCE_HIGH);
         n.enableVibration(true);
-        n.setVibrationPattern(pri ? new long[]{0, 400, 150, 400, 150, 700} : new long[]{0, 200, 120, 200});
+        // Vier weiche Stöße im Takt des Tons, der letzte klingt aus. Bei Wichtig zweimal.
+        long[] on = {0, 35, 75, 40, 70, 45, 115, 110, 60, 50}, twice = {0, 35, 75, 40, 70, 45, 115, 110, 60, 50, 350, 35, 75, 40, 70, 45, 115, 110, 60, 50};
+        int[] amp = {0, 90, 0, 140, 0, 190, 0, 255, 150, 60}, amp2 = {0, 90, 0, 140, 0, 190, 0, 255, 150, 60, 0, 90, 0, 140, 0, 190, 0, 255, 150, 60};
+        n.setVibrationPattern(pri ? new long[]{0, 35, 75, 40, 70, 45, 115, 220, 350, 35, 75, 40, 70, 45, 115, 260} : new long[]{0, 35, 75, 40, 70, 45, 115, 220});
+        if (Build.VERSION.SDK_INT >= 35) n.setVibrationEffect(pri ? VibrationEffect.createWaveform(twice, amp2, -1) : VibrationEffect.createWaveform(on, amp, -1));
+        n.setSound(Uri.parse("android.resource://" + c.getPackageName() + "/" + (pri ? R.raw.ton_wichtig : R.raw.ton)),
+            new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+        n.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.deleteNotificationChannel("normal");
+        nm.deleteNotificationChannel("wichtig");
         nm.createNotificationChannel(n);
         Drawable d = c.getDrawable(R.mipmap.ic_launcher);
         Bitmap b = Bitmap.createBitmap(192, 192, Bitmap.Config.ARGB_8888);
