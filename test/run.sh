@@ -12,14 +12,18 @@ for m in re.finditer(r'<node [^>]*>',t):
         b=list(map(int,re.findall(r'\d+',re.search(r'bounds=\"([^\"]*)\"',n).group(1))));print((b[0]+b[2])//2,(b[1]+b[3])//2);break"); echo "tap $1 -> $x"; [ -n "$x" ] && adb shell input tap $x; sleep 2; }
 adb install -r app/build/outputs/apk/release/app-release.apk; adb logcat -c
 adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 8
+now=$(adb shell date +%s | tr -d '\r')
 d=$(python3 -c "
 import json,base64
-print(base64.urlsafe_b64encode(json.dumps([{'t':'Miete zahlen','p':1,'c':1798000000000},{'t':'Brot kaufen'}]).encode()).decode().rstrip('='))")
-adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "'https://todo-list43.netlify.app/teilen#d=$d'" $P; sleep 3; shot 1-link
-adb shell input tap 539 2040; sleep 2; shot 2-nach
-adb shell input tap 897 238; sleep 2; shot 3-einst
-adb shell input tap 539 1741; sleep 5; shot 4-json-teilen
-adb shell input tap 756 2139; sleep 4; shot 5-datei-offen
-adb shell input keyevent BACK; sleep 2; shot 6-liste
-adb shell input tap 704 1091; sleep 10; shot 7-whatsapp; adb shell dumpsys activity activities | grep -m2 -iE 'topResumed'; adb logcat -d | grep -m3 'dat=https://wa.me'
+print(base64.urlsafe_b64encode(json.dumps([{'t':'Miete zahlen','p':1,'r':($now+100)*1000},{'t':'Brot kaufen','r':($now+130)*1000}]).encode()).decode().rstrip('='))")
+adb shell am start -W -a android.intent.action.VIEW -d "'https://todo-list43.netlify.app/teilen#d=$d'" $P >/dev/null; sleep 3
+adb shell input tap 539 2040; sleep 4; shot 1-erlaubnis; tap 'Allow'; sleep 3; shot 2-akku; tap 'Allow'; sleep 2; shot 3-liste
+echo "geplant $((now+100)) und $((now+130))"; adb shell dumpsys activity services $P | grep -E 'ServiceRecord|isForeground' | head -4
+adb shell input keyevent HOME; adb shell am kill $P
+while [ $(adb shell date +%s | tr -d '\r') -lt $((now+103)) ]; do sleep 1; done; shot 4-erste
+while [ $(adb shell date +%s | tr -d '\r') -lt $((now+134)) ]; do sleep 1; done; shot 5-zweite
+adb shell dumpsys notification --noredact | grep -E "android.title|when=|creationTime|mSound=|mVibration" | grep -vE null | head -20
+adb shell dumpsys vibrator_manager | grep -i todopro | tail -6
+adb shell dumpsys activity services $P | grep -c ServiceRecord
+adb shell am start -W -n $P/.MainActivity >/dev/null; sleep 3; adb shell input tap 897 238; sleep 2; adb shell input swipe 500 2100 500 700 300; sleep 2; shot 6-pruefung
 echo '--- Log'; adb logcat -d | grep -E "FATAL|Uncaught" | tail
