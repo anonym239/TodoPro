@@ -65,6 +65,7 @@ public class MainActivity extends Activity {
         });
         web.loadUrl("https://" + HOST + "/index.html");
         if (state == null) readImport(getIntent());
+        checkWebView();
     }
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); readImport(i); }
@@ -77,6 +78,20 @@ public class MainActivity extends Activity {
         if (Reminders.allowed(this)) askBattery(false);
         else if (code == 2) openSettings();
         js("todoStatus()");
+    }
+
+    /** Auf älteren Handys braucht die Oberfläche einen aktuellen System-Browser. */
+    private void checkWebView() {
+        android.content.pm.PackageInfo p = WebView.getCurrentWebViewPackage();
+        int v = 0;
+        try { if (p != null) v = Integer.parseInt(p.versionName.split("\\.")[0]); } catch (Exception ignored) { }
+        if (v == 0 || v >= 86) return;
+        String pkg = p.packageName;
+        new android.app.AlertDialog.Builder(this).setTitle("Bitte einmal aktualisieren")
+            .setMessage("Damit TodoPro richtig läuft, braucht dein Handy eine neuere Version von „Android System WebView“.")
+            .setPositiveButton("Aktualisieren", (d, w) -> {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + pkg))); } catch (Exception ignored) { }
+            }).setNegativeButton("Später", null).show();
     }
 
     /** Android fragt selbst nach. Von allein nur ein einziges Mal, danach nur über den Knopf. */
